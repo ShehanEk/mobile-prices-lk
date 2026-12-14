@@ -9,6 +9,7 @@ import {
   pickVariant,
   productTitle,
   shopifyGroups,
+  splitTitleWarranty,
 } from './shopify'
 
 // Shaped like simplytek.lk's /collections/mobile-phones/products.json, 2026-12-14.
@@ -133,4 +134,11 @@ test('used and open-box stock is not new', () => {
   assert.equal(isNotNewShopify(fromJson({ id: 1, title: 'iPhone 15 Pre-Owned', handle: 'x' })), true)
   assert.equal(isNotNewShopify(fromJson({ id: 1, title: 'iPhone 15', handle: 'x', tags: ['Open Box'] })), true)
   assert.equal(isNotNewShopify(fromJson({ id: 1, title: 'iPhone 15', handle: 'x' })), false)
+})
+
+test('a warranty word in the product name moves out of the title', () => {
+  const re = /\b(?:gnext|genxt|genext)\b/i
+  assert.deepEqual(splitTitleWarranty('Apple iPhone 18 Pro Max GNEXT', re), { title: 'Apple iPhone 18 Pro Max', warranty: 'GNEXT' })
+  assert.deepEqual(splitTitleWarranty('Apple iPhone 17 Pro', re), { title: 'Apple iPhone 17 Pro', warranty: null })
+  assert.deepEqual(splitTitleWarranty('Apple iPhone 18 Pro GNEXT', undefined), { title: 'Apple iPhone 18 Pro GNEXT', warranty: null })
 })

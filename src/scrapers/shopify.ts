@@ -34,6 +34,21 @@ export type ShopifyConfig = {
   productTypes?: RegExp
   /** Put the vendor in front of titles that lack it ("iPhone 17" → "Apple iPhone 17"). */
   vendorIsBrand?: boolean
+  /**
+   * A warranty word some product names carry instead of an option
+   * (francium.lk: "iPhone 18 Pro Max GNEXT", while its iPhone 17 has a
+   * Warranty option "Gnext"). Taken out of the title and used as
+   * `warrantyText` when the row has no warranty option.
+   */
+  titleWarranty?: RegExp
+}
+
+/** The title without the warranty word, and the word, if `pattern` finds one. */
+export function splitTitleWarranty(title: string, pattern: RegExp | undefined): { title: string; warranty: string | null } {
+  const match = pattern ? title.match(pattern) : null
+  if (!match || match.index == null) return { title, warranty: null }
+  const rest = (title.slice(0, match.index) + title.slice(match.index + match[0].length)).replace(/\s+/g, ' ').trim()
+  return { title: rest, warranty: match[0].trim() }
 }
 
 /** One variant, from either source, prices already in rupees. */
@@ -290,13 +305,15 @@ export function createShopifyScraper(config: ShopifyConfig): Scraper {
   const categories = Object.keys(config.collections) as Category[]
 
   function toRows(product: ShopifyProduct, category: Category, collection: string): ScrapedRow[] {
-    const title = productTitle(product, config.vendorIsBrand ?? false)
+    const named = splitTitleWarranty(productTitle(product, config.vendorIsBrand ?? false), config.titleWarranty)
+    const title = named.title
     const url = `${config.baseUrl}/products/${product.handle}`
     const rows: ScrapedRow[] = []
     for (const group of shopifyGroups(product)) {
       const picked = pickVariant(group.variants)
       if (!picked) continue
-      const warranty = Object.entries(group.attrs).find(([name]) => /warrant/i.test(name))?.[1] ?? null
+      const warranty =
+        Object.entries(group.attrs).find(([name]) => /warrant/i.test(name))?.[1] ?? named.warranty
       rows.push({
         shop: config.shop,
         sourceUrl: url,
