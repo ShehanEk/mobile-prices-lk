@@ -49,6 +49,16 @@ from Node: the first `workflow_dispatch` run is that test.
 | greenware.lk (www.) | Mobile Phones (115), 576 | Allows all (only /cgi-bin/) | Pre-Owned (888) sits under 115, dropped by `isNotNew`. Whole-rupee prices |
 | presentsolution.lk | Mobile Phones (352), 81 | Standard WordPress (add-to-cart, search) | In October it answered with a "Bot Verification" 403 (see Left out). Its second "Mobile Phones" term (411) is under Pre-Owned (410), not taken |
 
+### Shopify shops (2026-12-14)
+
+Read by `src/scrapers/shopify.ts`. Colours merge into one row per storage, as
+with the Woo shops.
+
+| Shop | Collection | robots.txt | Notes |
+|---|---|---|---|
+| simplytek.lk (www.) | `mobile-phones`, ~200 | Standard Shopify; `products.json` allowed | JSON mode. Options "8GB RAM 256GB ROM" / colour. Has feature phones |
+| francium.lk (www.) | `iphone-price-in-sri-lanka`, 24 handles | **Disallows `products.json` and `/products/*.json`** | HTML mode: collection page, then each product page (theme `data-variants` JSON, prices in cents). Apple only; types "Mobile Phones" / "Smartphones" kept, AirPods and chargers dropped. Delisted models have pages with no variants. "Gnext" warranty option |
+
 ## Later (phase 2)
 
 | Shop | Why later |

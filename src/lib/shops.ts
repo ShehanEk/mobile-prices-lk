@@ -139,4 +139,19 @@ export const SHOP_PROFILES: Record<(typeof TRACKED_SHOPS)[number], ShopProfile> 
     reviewsUrl: maps('Present Solution, Liberty Plaza, Colombo 03'),
     reviews: null,
   },
+  'simplytek.lk': {
+    website: 'https://www.simplytek.lk',
+    branches: [
+      { name: 'Thimbirigasyaya Road, Colombo 05', mapsUrl: maps('SimplyTek, 1 Thimbirigasyaya Road, Colombo 05') },
+      { name: 'Galle Road, Colombo 03', mapsUrl: maps('SimplyTek, 331 Galle Road, Colombo 03') },
+    ],
+    reviewsUrl: maps('SimplyTek, 1 Thimbirigasyaya Road, Colombo 05'),
+    reviews: null,
+  },
+  'francium.lk': {
+    website: 'https://www.francium.lk',
+    branches: [{ name: 'Galle Road, Bambalapitiya, Colombo 04', mapsUrl: maps('Francium, Lion House, 515 Galle Road, Colombo 04') }],
+    reviewsUrl: maps('Francium, Lion House, 515 Galle Road, Colombo 04'),
+    reviews: null,
+  },
 }

@@ -1,0 +1,17 @@
+name: scrape francium.lk
+
+# 30 20 * * * UTC = 02:00 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14: one collection page plus about 25 product pages, about
+# a minute at the 1.5 s per-request gap.
+on:
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: francium.lk
+      timeout_minutes: 10
+    secrets: inherit
