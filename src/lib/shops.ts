@@ -154,4 +154,13 @@ export const SHOP_PROFILES: Record<(typeof TRACKED_SHOPS)[number], ShopProfile> 
     reviewsUrl: maps('Francium, Lion House, 515 Galle Road, Colombo 04'),
     reviews: null,
   },
+  'luxuryx.lk': {
+    website: 'https://luxuryx.lk',
+    branches: [
+      { name: 'Union Place, Colombo 02', mapsUrl: maps('LuxuryX, 525 Union Place, Colombo 02') },
+      { name: 'Galle Road, Colombo 04', mapsUrl: maps('LuxuryX, 9 Galle Road, Colombo 04') },
+    ],
+    reviewsUrl: maps('LuxuryX, 525 Union Place, Colombo 02'),
+    reviews: null,
+  },
 }

@@ -1,0 +1,16 @@
+name: scrape luxuryx.lk
+
+# 45 20 * * * UTC = 02:15 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14: one listing page plus about ten model pages.
+on:
+  schedule:
+    - cron: '45 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: luxuryx.lk
+      timeout_minutes: 10
+    secrets: inherit
