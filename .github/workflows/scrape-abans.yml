@@ -1,0 +1,17 @@
+name: scrape buyabans.com
+
+# 0 21 * * * UTC = 02:30 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14: about ten JSON listing pages plus one product page per
+# iPhone model.
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: buyabans.com
+      timeout_minutes: 15
+    secrets: inherit

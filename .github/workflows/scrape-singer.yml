@@ -1,0 +1,16 @@
+name: scrape singersl.com
+
+# 15 21 * * * UTC = 02:45 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14: about eight listing pages, no product pages.
+on:
+  schedule:
+    - cron: '15 21 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: singersl.com
+      timeout_minutes: 10
+    secrets: inherit
