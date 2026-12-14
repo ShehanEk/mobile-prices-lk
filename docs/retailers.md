@@ -38,6 +38,17 @@ by parent (`type=variation&parent=…`). Times before batching in brackets.
 
 All six together take about 5 minutes a night.
 
+## Added 2026-12-14
+
+Rechecked from Shehan's PC and from a cloud (data-centre) browser on
+2026-12-14; neither showed a challenge. Not yet tried with the bot user agent
+from Node: the first `workflow_dispatch` run is that test.
+
+| Shop | Phone category (term id) | robots.txt | Notes |
+|---|---|---|---|
+| greenware.lk (www.) | Mobile Phones (115), 576 | Allows all (only /cgi-bin/) | Pre-Owned (888) sits under 115, dropped by `isNotNew`. Whole-rupee prices |
+| presentsolution.lk | Mobile Phones (352), 81 | Standard WordPress (add-to-cart, search) | In October it answered with a "Bot Verification" 403 (see Left out). Its second "Mobile Phones" term (411) is under Pre-Owned (410), not taken |
+
 ## Later (phase 2)
 
 | Shop | Why later |
@@ -51,9 +62,9 @@ All six together take about 5 minutes a night.
 
 | Shop | Reason |
 |---|---|
-| presentsolution.lk | "Bot Verification" page (403) on every request |
+| presentsolution.lk | "Bot Verification" page (403) on every request (2026-10-23; no longer seen 2026-12-14, added above) |
 | buyphonez.lk | Cloudflare "Attention Required" block |
-| simplytek.lk | Answers 429 `local_rate_limited` to the first request |
+| simplytek.lk | Answers 429 `local_rate_limited` to the first request (2026-10-23; on 2026-12-14 `products.json` answered from home and a data-centre browser) |
 | daraz.lk | Marketplace of third-party sellers; robots.txt disallows `/catalog/` |
 | ikman.lk | Classifieds, mostly used phones |
 | phoneprice.lk | A competing price site, not a shop (origin down, 522) |

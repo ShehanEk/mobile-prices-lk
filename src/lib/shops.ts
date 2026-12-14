@@ -123,4 +123,20 @@ export const SHOP_PROFILES: Record<(typeof TRACKED_SHOPS)[number], ShopProfile> 
       notes: [{ attribute: 'Customer care', tone: 'check', text: 'Staff described as friendly. Ask what repairs and returns cover.' }],
     },
   },
+  'greenware.lk': {
+    website: 'https://www.greenware.lk',
+    branches: [
+      { name: 'Liberty Plaza, Colombo 03', mapsUrl: maps('Greenware Mobile, 42P Liberty Plaza, Colombo 03') },
+      { name: 'Galle Road, Bambalapitiya', mapsUrl: maps('Greenware, 154 Galle Road, Bambalapitiya') },
+    ],
+    reviewsUrl: maps('Greenware Mobile, 42P Liberty Plaza, Colombo 03'),
+    // Added 2026-12-14; reviews are summarised at the next quarterly pass.
+    reviews: null,
+  },
+  'presentsolution.lk': {
+    website: 'https://presentsolution.lk',
+    branches: [{ name: 'Liberty Plaza, Colombo 03', mapsUrl: maps('Present Solution, Liberty Plaza, Colombo 03') }],
+    reviewsUrl: maps('Present Solution, Liberty Plaza, Colombo 03'),
+    reviews: null,
+  },
 }
