@@ -1,0 +1,18 @@
+name: scrape simplytek.lk
+
+# 15 20 * * * UTC = 01:45 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14 (Shopify products.json, about two requests). In
+# October this shop answered 429 to the bot user agent; if GitHub's runners
+# get 403 or 429, move it to scripts/nightly-home.cmd.
+on:
+  schedule:
+    - cron: '15 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: simplytek.lk
+      timeout_minutes: 10
+    secrets: inherit

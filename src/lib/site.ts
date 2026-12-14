@@ -34,6 +34,8 @@ export const TRACKED_SHOPS = [
   'doctormobile.lk',
   'greenware.lk',
   'presentsolution.lk',
+  'simplytek.lk',
+  'francium.lk',
 ] as const
 
 /** A brand is also its URL: /samsung, /oneplus, /oppo. */
