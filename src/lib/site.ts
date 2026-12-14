@@ -20,7 +20,8 @@ export const SITE_NAME = 'MobilePrices.lk'
 export const canonical = (path: string) => `${SITE_URL}${path}`
 
 /**
- * The six launch shops, in the canvas order. Keep in step with
+ * The shops we scrape: the six launch shops in the canvas order, then later
+ * additions in the order they were added. Keep in step with
  * `src/scrapers/index.ts`: the footer tells visitors these are the shops we
  * cover.
  */
@@ -31,6 +32,8 @@ export const TRACKED_SHOPS = [
   'banana.lk',
   'idealz.lk',
   'doctormobile.lk',
+  'greenware.lk',
+  'presentsolution.lk',
 ] as const
 
 /** A brand is also its URL: /samsung, /oneplus, /oppo. */

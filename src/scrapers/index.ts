@@ -2,8 +2,10 @@ import { banana } from './banana'
 import { celltronics } from './celltronics'
 import { doctormobile } from './doctormobile'
 import { geniusmobile } from './geniusmobile'
+import { greenware } from './greenware'
 import { idealz } from './idealz'
 import { lifemobile } from './lifemobile'
+import { presentsolution } from './presentsolution'
 import type { Scraper } from './types'
 
 export const scrapers: Record<string, Scraper> = {
@@ -13,6 +15,8 @@ export const scrapers: Record<string, Scraper> = {
   'banana.lk': banana,
   'idealz.lk': idealz,
   'doctormobile.lk': doctormobile,
+  'greenware.lk': greenware,
+  'presentsolution.lk': presentsolution,
 }
 
 export const shopKeys = Object.keys(scrapers)

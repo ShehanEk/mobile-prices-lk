@@ -1,0 +1,17 @@
+name: scrape presentsolution.lk
+
+# 0 20 * * * UTC = 01:30 Sri Lanka time. Staggered so the shops are never hit at
+# once. Added 2026-12-14. In October this shop showed a "Bot Verification" 403;
+# by December it answered a data-centre address without a challenge.
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    uses: ./.github/workflows/scrape.yml
+    with:
+      shop: presentsolution.lk
+      timeout_minutes: 10
+    secrets: inherit
