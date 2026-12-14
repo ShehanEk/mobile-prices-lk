@@ -59,6 +59,20 @@ with the Woo shops.
 | simplytek.lk (www.) | `mobile-phones`, ~200 | Standard Shopify; `products.json` allowed | JSON mode. Options "8GB RAM 256GB ROM" / colour. Has feature phones |
 | francium.lk (www.) | `iphone-price-in-sri-lanka`, 24 handles | **Disallows `products.json` and `/products/*.json`** | HTML mode: collection page, then each product page (theme `data-variants` JSON, prices in cents). Apple only; types "Mobile Phones" / "Smartphones" kept, AirPods and chargers dropped. Delisted models have pages with no variants. "Gnext" warranty option |
 
+### JSON-LD shops (2026-12-14)
+
+Read by `src/scrapers/jsonld.ts`: a listing page for links, then each product
+page's JSON-LD (`ProductGroup.hasVariant[]` or `Product`).
+
+| Shop | Listing | robots.txt | Notes |
+|---|---|---|---|
+| luxuryx.lk | `/iphone-price-in-sri-lanka`, ~10 models | Allows all | Apple only, custom Laravel site. Variant names "iPhone 16 - iPhone 16 128GB Pink"; availability mostly `LimitedAvailability` (counted as in stock). Links to `/used-items` are skipped |
+
+xmobile.lk was planned here but is not added: its JSON-LD variants carry
+`price: null`, and the prices sit in the Next.js payload as per-payment-method
+tiers. Its backend (`xmobile-api.freshpixl.com`) has a working Store API and
+GraphQL, but that host's robots.txt is `Disallow: /`.
+
 ## Later (phase 2)
 
 | Shop | Why later |

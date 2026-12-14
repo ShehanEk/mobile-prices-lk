@@ -6,6 +6,7 @@ import { geniusmobile } from './geniusmobile'
 import { greenware } from './greenware'
 import { idealz } from './idealz'
 import { lifemobile } from './lifemobile'
+import { luxuryx } from './luxuryx'
 import { presentsolution } from './presentsolution'
 import { simplytek } from './simplytek'
 import type { Scraper } from './types'
@@ -21,6 +22,7 @@ export const scrapers: Record<string, Scraper> = {
   'presentsolution.lk': presentsolution,
   'simplytek.lk': simplytek,
   'francium.lk': francium,
+  'luxuryx.lk': luxuryx,
 }
 
 export const shopKeys = Object.keys(scrapers)
