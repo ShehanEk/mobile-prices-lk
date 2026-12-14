@@ -73,6 +73,15 @@ xmobile.lk was planned here but is not added: its JSON-LD variants carry
 tiers. Its backend (`xmobile-api.freshpixl.com`) has a working Store API and
 GraphQL, but that host's robots.txt is `Disallow: /`.
 
+### HTML chains (2026-12-14)
+
+| Shop | How | Notes |
+|---|---|---|
+| buyabans.com | `/product-list?category_id=<path>&page=N` (JSON with card HTML), smart phones and iPhone categories | robots.txt allows all. Phones are one product per colour with storage in the name. iPhones name no storage, so their product page is read: `<product-component :product>` JSON lists each variant's capacity, price and `in_stock_inventory` |
+| singersl.com | `/products/electronics/mobile-phones/smart-phone?page=N`, server-rendered cards | robots.txt allows category pages. Full name is the image alt. Cards without an add-to-cart link say "Find in Store": stock left unknown |
+
+mymobile.lk was checked and left out: eight phones, names without storage, and a brand filter that mislabels some (a Pixel under Huawei).
+
 ## Later (phase 2)
 
 | Shop | Why later |
@@ -80,7 +89,7 @@ GraphQL, but that host's robots.txt is `Disallow: /`.
 | xmobile.lk | WooCommerce, but robots.txt disallows `/wp-json/`: needs an HTML scraper |
 | phonecity.lk | WooCommerce, `Crawl-delay: 10` |
 | wasi.lk | WooCommerce, general electronics, `Crawl-delay: 30` |
-| singersl.com, buyabans.com, mysoftlogic.lk, fono.lk | Big chains, mostly company warranty; custom platforms, one HTML scraper each |
+| mysoftlogic.lk, fono.lk | Big chains, mostly company warranty; custom platforms, one HTML scraper each (mysoftlogic sits behind a Zenedge WAF) |
 
 ## Left out
 

@@ -1,3 +1,4 @@
+import { abans } from './abans'
 import { banana } from './banana'
 import { celltronics } from './celltronics'
 import { doctormobile } from './doctormobile'
@@ -8,6 +9,7 @@ import { idealz } from './idealz'
 import { lifemobile } from './lifemobile'
 import { luxuryx } from './luxuryx'
 import { presentsolution } from './presentsolution'
+import { singer } from './singer'
 import { simplytek } from './simplytek'
 import type { Scraper } from './types'
 
@@ -23,6 +25,8 @@ export const scrapers: Record<string, Scraper> = {
   'simplytek.lk': simplytek,
   'francium.lk': francium,
   'luxuryx.lk': luxuryx,
+  'buyabans.com': abans,
+  'singersl.com': singer,
 }
 
 export const shopKeys = Object.keys(scrapers)

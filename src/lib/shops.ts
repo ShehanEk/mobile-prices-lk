@@ -163,4 +163,17 @@ export const SHOP_PROFILES: Record<(typeof TRACKED_SHOPS)[number], ShopProfile> 
     reviewsUrl: maps('LuxuryX, 525 Union Place, Colombo 02'),
     reviews: null,
   },
+  // Abans and Singer are islandwide chains: one Maps search finds the nearest showroom.
+  'buyabans.com': {
+    website: 'https://buyabans.com',
+    branches: [{ name: 'Showrooms islandwide', mapsUrl: maps('Abans showroom') }],
+    reviewsUrl: maps('Abans PLC, 498 Galle Road, Colombo 03'),
+    reviews: null,
+  },
+  'singersl.com': {
+    website: 'https://www.singersl.com',
+    branches: [{ name: 'Showrooms islandwide', mapsUrl: maps('Singer showroom') }],
+    reviewsUrl: maps('Singer Sri Lanka PLC, 112 Havelock Road, Colombo 05'),
+    reviews: null,
+  },
 }
