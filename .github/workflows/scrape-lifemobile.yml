@@ -1,9 +1,11 @@
 name: scrape lifemobile.lk
 
-# 2026-10-24: answers GitHub's runners with 403 (Cloudflare blocks data-centre
-# addresses) but works from a home connection. Manual runs only, to check
-# whether the block has lifted.
+# 0 19 * * * UTC = 00:30 Sri Lanka time. Answers GitHub's runners with 403, and
+# since December the home PC too, so it is read through Firecrawl
+# (FIRECRAWL_API_KEY).
 on:
+  schedule:
+    - cron: '0 19 * * *'
   workflow_dispatch:
 
 jobs:
@@ -11,5 +13,5 @@ jobs:
     uses: ./.github/workflows/scrape.yml
     with:
       shop: lifemobile.lk
-      timeout_minutes: 20
+      timeout_minutes: 60
     secrets: inherit

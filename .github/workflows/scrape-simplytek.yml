@@ -2,8 +2,9 @@ name: scrape simplytek.lk
 
 # 15 20 * * * UTC = 01:45 Sri Lanka time. Staggered so the shops are never hit at
 # once. Added 2026-12-14 (Shopify products.json, about two requests). In
-# October this shop answered 429 to the bot user agent; if GitHub's runners
-# get 403 or 429, move it to scripts/nightly-home.cmd.
+# October this shop answered 429 to the bot user agent, and since 2026-12-20
+# it answers GitHub's runners with 403: it is then read through Firecrawl
+# (FIRECRAWL_API_KEY).
 on:
   schedule:
     - cron: '15 20 * * *'

@@ -1,3 +1,4 @@
+import { createFallbackGet } from '@/lib/firecrawl'
 import { politeGet } from '@/lib/http'
 
 import type { Category, ScrapeOptions, ScrapedRow, Scraper } from './types'
@@ -41,6 +42,8 @@ export type ShopifyConfig = {
    * `warrantyText` when the row has no warranty option.
    */
   titleWarranty?: RegExp
+  /** Read through Firecrawl once the shop answers 403 or 429 (src/lib/firecrawl.ts). */
+  firecrawlFallback?: boolean
 }
 
 /** The title without the warranty word, and the word, if `pattern` finds one. */
@@ -356,8 +359,9 @@ export function createShopifyScraper(config: ShopifyConfig): Scraper {
       const cap = opts.maxProducts ?? Infinity
       const rows: ScrapedRow[] = []
 
+      const fetchPage = config.firecrawlFallback ? createFallbackGet(config.shop, log) : politeGet
       const get = async (url: string) => {
-        const res = await politeGet(url)
+        const res = await fetchPage(url)
         assertNotBlocked(config.shop, res.status, url)
         return res
       }
