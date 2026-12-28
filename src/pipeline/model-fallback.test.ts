@@ -7,6 +7,7 @@ import {
   capInput,
   estimateCostUsd,
   selectCandidates,
+  titleDecisionInput,
   titleEligible,
 } from './model-fallback'
 
@@ -130,4 +131,11 @@ test('decision input is capped at 1,000 characters', () => {
 test('cost: Haiku 5.5 at $0.10 / $0.50 per 1M tokens', () => {
   assert.equal(estimateCostUsd(1_000_000, 1_000_000), 0.6)
   assert.equal(estimateCostUsd(0, 0), 0)
+})
+
+test('decision inputs never hold NUL, which Postgres text cannot store', () => {
+  assert.equal(capInput('a\u0000b'), 'ab')
+  const input = capInput(titleDecisionInput('celltronics.lk', 'Galaxy A08 6/128'))
+  assert.ok(!input.includes('\u0000'))
+  assert.equal(input, 'celltronics.lk\u001fGalaxy A08 6/128')
 })

@@ -10,7 +10,7 @@ import type { PhoneIdentity } from '@/normalize/phone'
 import { warrantyOf } from '@/normalize/warranty'
 
 import { betterForListing, betterWithinDay, colomboDate } from './best-row'
-import { cacheUse, capInput, estimateCostUsd, selectCandidates, titleEligible } from './model-fallback'
+import { cacheUse, capInput, estimateCostUsd, selectCandidates, titleDecisionInput, titleEligible } from './model-fallback'
 import { dropStale, findSuperseded } from './superseded'
 
 /**
@@ -222,7 +222,7 @@ export async function runNormalize(opts: NormalizeOptions = {}): Promise<Normali
       if (candidates.length) {
         const d = await decide(
           'title',
-          `${row.shop}\u0000${row.rawTitle}`,
+          titleDecisionInput(row.shop, row.rawTitle),
           () => matchTitle(row.rawTitle, candidates),
           (id) => candidates.some((c) => c.phoneId === id),
         )
