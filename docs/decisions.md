@@ -367,8 +367,9 @@ the look of "Liquid Glass" and the "No phone images or drawings" rule of
   written list. Without a list the phone takes one fixed colour and no swatches.
 - **Phone page leads with the answer:** the cheapest price in stock, its shop
   and warranty, and whether it is high or low against up to 90 days
-  (`src/lib/verdict.ts`). It says nothing with under 14 days on record or
-  nothing in stock, and names the days it really has ("66-day low").
+  (`src/lib/verdict.ts`). It says nothing with under 14 days on record, nothing
+  in stock, or a day over 30% from the median (likely a matching error, as in
+  price drops), and names the days it really has ("66-day low").
 - **Header:** Brands, Price drops and search at the top at every width. The
   mobile tab bar and back link are gone; a breadcrumb leads back to the brand.
 - **Shop profiles are a table,** not a sideways row.

@@ -114,7 +114,10 @@ export default async function HomePage() {
 
   const flagships = cards.map(draw).sort((a, b) => a.priceLkr - b.priceLkr)
   const highest = Math.max(...flagships.map((f) => f.priceLkr))
-  const hero = flagships.find((f) => f.model === HERO_PHONE) ?? flagships[0]
+  // Only a phone in stock can say "From Rs …" beside the search box.
+  const inStock = cards.filter((c) => c.shops > 0)
+  const heroCard = inStock.find((c) => c.model === HERO_PHONE) ?? inStock[0]
+  const hero = heroCard && draw(heroCard)
 
   return (
     <>

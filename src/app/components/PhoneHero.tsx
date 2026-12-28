@@ -14,10 +14,10 @@ import type { Verdict } from '@/lib/verdict'
  * buy, and the phone itself on a plinth. Laid out in showroom.css.
  */
 
-const declarations = (base: string) =>
-  Object.entries({ ...shades(base), ...room(base) })
+const rule = (selector: string, vars: Record<string, string>) =>
+  `${selector}{${Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)
-    .join(';')
+    .join(';')}}`
 
 /**
  * Sets the finish for everything inside `.finish`, and swaps it when a swatch
@@ -25,9 +25,10 @@ const declarations = (base: string) =>
  * come from the colour table in phone-art.ts, never from page data.
  */
 export function FinishStyles({ finishes }: { finishes: Finish[] }) {
+  const picked = finishes.map((f, i) => ({ on: i === 0 ? '.finish' : `.finish:has(#finish-${i}:checked)`, base: f.base }))
   const css = [
-    `.finish{${declarations(finishes[0].base)}}`,
-    ...finishes.slice(1).map((f, i) => `.finish:has(#finish-${i + 1}:checked){${declarations(f.base)}}`),
+    ...picked.map(({ on, base }) => rule(on, { ...shades(base), ...room(base).light })),
+    `@media (prefers-color-scheme:dark){${picked.map(({ on, base }) => rule(on, room(base).dark)).join('')}}`,
     ...finishes.map((_, i) => `.finish:has(#finish-${i}:checked) .finish-name-${i}{display:block}`),
   ].join('\n')
   return <style>{css}</style>

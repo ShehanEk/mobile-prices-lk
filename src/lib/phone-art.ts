@@ -178,15 +178,17 @@ function toward(hex: string, to: string, target: number): string {
   return mix(hex, to, Math.min(0.92, Math.max(0, t)))
 }
 
-/** The room a phone stands in, tinted by it: `wall` and `floor`, light and dark. */
+/**
+ * The room a phone stands in, tinted by it: `wall` and `floor`, light and dark.
+ * Two sets, not `light-dark()`: Safari before 17.5 would paint the plinths black.
+ */
 export function room(base: string) {
   const wall = toward(base, '#ffffff', 224)
   const night = toward(base, '#12131c', 48)
+  const floor = mix(wall, base, 0.16)
   return {
-    '--wall': `light-dark(${wall}, ${night})`,
-    '--wall-2': `light-dark(${mix(wall, '#ffffff', 0.45)}, ${mix(night, '#ffffff', 0.07)})`,
-    '--floor': `light-dark(${mix(wall, base, 0.16)}, ${mix(night, '#ffffff', 0.1)})`,
-    '--floor-2': `light-dark(${mix(mix(wall, base, 0.16), '#2a2a44', 0.14)}, ${mix(night, '#000000', 0.18)})`,
+    light: { '--wall': wall, '--wall-2': mix(wall, '#ffffff', 0.45), '--floor': floor, '--floor-2': mix(floor, '#2a2a44', 0.14) },
+    dark: { '--wall': night, '--wall-2': mix(night, '#ffffff', 0.07), '--floor': mix(night, '#ffffff', 0.1), '--floor-2': mix(night, '#000000', 0.18) },
   }
 }
 

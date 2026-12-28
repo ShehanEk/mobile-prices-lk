@@ -83,7 +83,7 @@ export const FLAGSHIPS = [
   { brand: 'Google', model: 'Pixel 10' },
 ] as const
 
-/** The phone beside the home page's search box; the first of FLAGSHIPS stands in if it has no price. */
+/** The phone beside the home page's search box; the first of FLAGSHIPS in stock stands in when it is not. */
 export const HERO_PHONE = 'Galaxy S26 Ultra'
 
 /** "Samsung Galaxy S26 Ultra": the name people search for. */

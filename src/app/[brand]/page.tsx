@@ -82,8 +82,9 @@ export default async function BrandPage({ params }: Params) {
 
   // The heading's three phones: the dearest models in stock, one of each, drawn ones first.
   const shown = phones
-    .filter((p, i) => p.overall?.inStock && phones.findIndex((q) => q.model === p.model) === i)
+    .filter((p) => p.overall?.inStock)
     .sort((a, b) => b.overall!.priceLkr - a.overall!.priceLkr)
+    .filter((p, i, all) => all.findIndex((q) => q.model === p.model) === i)
     .map((p) => thumb(brand, p.model, specs[p.model]?.colours))
     // Folding phones are too wide to stand in the row.
     .filter((art) => art.back !== 'fold')
