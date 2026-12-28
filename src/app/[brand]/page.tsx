@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation'
 import { ViewTransition } from 'react'
 
 import { BrandList, type BrandRow } from '@/app/components/BrandList'
-import { SiteFooter, SiteHeader } from '@/app/components/SiteChrome'
+import { PhoneBack, ThumbSprite } from '@/app/components/PhoneArt'
+import { SiteFooter, SiteHeader, WRAP } from '@/app/components/SiteChrome'
+import { thumb } from '@/lib/phone-art'
 import { rupees, type PhoneSummary } from '@/lib/prices'
-import { BRAND_SLUGS, SITE_NAME, TRACKED_SHOPS, brandFromSlug, brandVars, canonical, phoneName } from '@/lib/site'
-import { loadBrand, loadDirectory } from '@/queries/phones'
+import { BRAND_SLUGS, SITE_NAME, TRACKED_SHOPS, brandFromSlug, canonical, phoneName } from '@/lib/site'
+import { loadBrand, loadDirectory, loadSpecs } from '@/queries/phones'
 
 /**
  * One list page per brand: /samsung, /apple. These exist to be found ("samsung
@@ -54,9 +56,8 @@ export default async function BrandPage({ params }: Params) {
   const brand = brandFromSlug(slug)
   if (!brand) notFound()
 
-  const directory = await loadDirectory()
+  const [directory, specs] = await Promise.all([loadDirectory(), loadSpecs(slug)])
   const phones = directory[slug]
-  const style = brandVars(brand)
   const brands = BRAND_SLUGS.filter((s) => directory[s].length > 0)
   const listed = new Set(phones.flatMap((p) => p.offers.map((o) => o.shop)))
   const shops = TRACKED_SHOPS.filter((s) => listed.has(s))
@@ -68,6 +69,7 @@ export default async function BrandPage({ params }: Params) {
     ramGb: p.ramGb,
     storageGb: p.storageGb,
     esimOnly: p.esimOnly,
+    art: thumb(brand, p.model, specs[p.model]?.colours),
     offers: p.offers.map((o) => ({
       shop: o.shop,
       warranty: o.warranty,
@@ -77,6 +79,16 @@ export default async function BrandPage({ params }: Params) {
       seenAt: o.seenAt,
     })),
   }))
+
+  // The heading's three phones: the dearest models in stock, one of each, drawn ones first.
+  const shown = phones
+    .filter((p, i) => p.overall?.inStock && phones.findIndex((q) => q.model === p.model) === i)
+    .sort((a, b) => b.overall!.priceLkr - a.overall!.priceLkr)
+    .map((p) => thumb(brand, p.model, specs[p.model]?.colours))
+    // Folding phones are too wide to stand in the row.
+    .filter((art) => art.back !== 'fold')
+    .sort((a, b) => Number(a.back === 'plain') - Number(b.back === 'plain'))
+    .slice(0, 3)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -107,40 +119,43 @@ export default async function BrandPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <SiteHeader current="brands" />
 
-      <ViewTransition name={`brand-${slug}`} share="morph" default="none">
-      <section className="overflow-hidden" style={{ background: style.tint, color: style.ink }}>
-        <div className="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6 sm:pt-12">
-          <nav aria-label="Brands" className="-mx-4 mb-7 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:mb-9 sm:flex-wrap sm:px-0">
-            {brands.map((s) =>
-              s === slug ? (
-                <Link key={s} href={`/${s}`} aria-current="page" className="inline-flex h-10 flex-none items-center rounded-full bg-accent px-4 text-[14px] font-bold text-on-accent">
-                  {brandFromSlug(s)}
-                </Link>
-              ) : (
-                <Link
-                  key={s}
-                  href={`/${s}`}
-                  className="chip inline-flex h-10 flex-none items-center rounded-full bg-card px-4 text-[14px] font-semibold"
-                  style={{ color: style.ink }}
-                >
-                  {brandFromSlug(s)}
-                </Link>
-              ),
-            )}
-          </nav>
-          <div className="flex flex-col gap-3 pb-10">
-            <h1 className="m-0 flex flex-col gap-2 font-display font-bold">
-              <span className="text-[clamp(44px,6vw,80px)] leading-none tracking-[-0.04em]">{brand}</span>
-              <span className="text-[20px] leading-tight tracking-[-0.02em] sm:text-[24px]">phone prices in Sri Lanka</span>
-            </h1>
-            <p className="m-0 max-w-[64ch] text-[15px] leading-normal opacity-80 sm:text-[16px]">{brandDescription(brand, phones)}</p>
-          </div>
-        </div>
-      </section>
-      </ViewTransition>
+      <main className={WRAP}>
+        <nav aria-label="Brands" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {brands.map((s) => (
+            <Link
+              key={s}
+              href={`/${s}`}
+              aria-current={s === slug ? 'page' : undefined}
+              className={`inline-flex min-h-11 flex-none items-center rounded-full px-4 text-[15px] font-semibold ${s === slug ? 'bg-ink text-paper' : 'chip'}`}
+            >
+              {brandFromSlug(s)}
+            </Link>
+          ))}
+        </nav>
 
-      <main className="mx-auto max-w-[1200px] px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
-        <BrandList rows={rows} shops={shops} />
+        <section className="relative mt-3 overflow-hidden rounded-[28px] bg-silver px-5 py-8 sm:rounded-[40px] sm:p-14 lg:min-h-[340px]">
+          <div className="relative flex flex-col gap-4 lg:max-w-[58%]">
+            <h1 className="m-0 font-bold">
+              <ViewTransition name={`brand-${slug}`} share="morph" default="none">
+                <span className="block w-fit text-[52px] leading-none tracking-[-0.045em] sm:text-[80px]">{brand}</span>
+              </ViewTransition>{' '}
+              <span className="mt-2 block text-[20px] leading-tight tracking-[-0.02em] sm:text-[24px]">phone prices in Sri Lanka</span>
+            </h1>
+            <p className="m-0 max-w-[60ch] text-[16px] leading-normal text-ink-2 sm:text-[17px]">{brandDescription(brand, phones)}</p>
+          </div>
+          <div aria-hidden className="absolute right-14 top-14 hidden items-start gap-5 lg:flex">
+            {shown.map((art, i) => (
+              <div key={i} className="w-[150px]" style={{ marginTop: i * 36 }}>
+                <PhoneBack back={art.back} label={art.label} base={art.base} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <ThumbSprite backs={rows.map((r) => r.art.back)} />
+        <div className="pt-8 sm:pt-12">
+          <BrandList rows={rows} shops={shops} />
+        </div>
       </main>
 
       <SiteFooter />

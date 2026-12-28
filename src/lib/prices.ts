@@ -238,12 +238,12 @@ export function flagshipCards(phones: PhoneSummary[], list: readonly { brand: st
   })
 }
 
-/** The badge on each price. Apple's own warranty is named, in the company colour. */
-export const WARRANTY_BADGE: Record<Warranty, string> = {
-  company: 'Company',
+/** The warranty on each price. Apple's own is named. */
+export const WARRANTY_TITLE: Record<Warranty, string> = {
+  company: 'Company warranty',
   apple: 'Apple warranty',
-  shop: 'Shop',
-  unstated: 'Not stated',
+  shop: 'Shop warranty',
+  unstated: 'Warranty not stated',
 }
 
 /** The same, in running text: "doctormobile.lk · shop warranty". */

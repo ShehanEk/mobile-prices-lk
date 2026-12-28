@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { ViewTransition, useMemo, useState } from 'react'
 
 import type { Warranty } from '@/db/schema'
+import type { Thumb } from '@/lib/phone-art'
 import { cardPrices, configLabel, rupees, sizeLabel } from '@/lib/prices'
+import { PhoneThumb } from './PhoneArt'
 
 /**
  * The filterable list on a brand page, adapted from PCPrice's CategoryList.
@@ -25,6 +27,7 @@ export type BrandRow = {
   ramGb: number | null
   storageGb: number
   esimOnly: boolean
+  art: Thumb
   offers: {
     shop: string
     warranty: Warranty
@@ -40,8 +43,8 @@ type WarrantyFilter = 'company' | 'shop' | 'unstated'
 type Sort = 'low' | 'high' | 'shops'
 
 const WARRANTY_FILTERS: { key: WarrantyFilter; label: string; dot: string }[] = [
-  { key: 'company', label: 'Company', dot: 'bg-accent' },
-  { key: 'shop', label: 'Shop', dot: 'bg-shop-dot' },
+  { key: 'company', label: 'Company', dot: 'bg-live' },
+  { key: 'shop', label: 'Shop', dot: 'bg-check' },
   { key: 'unstated', label: 'Not stated', dot: 'shadow-[inset_0_0_0_2px_var(--color-ink-3)]' },
 ]
 
@@ -55,15 +58,15 @@ function toggle<T>(set: Set<T>, value: T): Set<T> {
   return next
 }
 
-const legend = 'mb-3 p-0 text-[13px] font-bold uppercase tracking-[0.06em] text-ink-3'
-const checkRow = 'flex min-h-10 cursor-pointer items-center gap-2.5 text-[15px]'
-const checkbox = 'h-[18px] w-[18px] accent-ink'
+const legend = 'mb-2 p-0 text-[16px] font-bold tracking-[-0.01em]'
+const checkRow = 'flex min-h-11 cursor-pointer items-center gap-2.5 text-[16px]'
+const checkbox = 'h-5 w-5 accent-accent'
 
 function Chip({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
   return (
     <label
-      className={`inline-flex h-10 cursor-pointer items-center rounded-full px-3.5 text-[14px] font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-        on ? 'bg-ink text-paper' : 'chip edge-strong'
+      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[15px] font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+        on ? 'bg-ink text-paper' : 'btn-quiet'
       }`}
     >
       <input type="checkbox" checked={on} onChange={onChange} className="sr-only" />
@@ -133,7 +136,7 @@ export function BrandList({ rows, shops }: { rows: BrandRow[]; shops: string[] }
           aria-expanded={open}
           aria-controls="filters"
           onClick={() => setOpen((o) => !o)}
-          className="chip edge-strong inline-flex h-11 cursor-pointer items-center rounded-full px-4 text-[15px] font-semibold"
+          className="btn-quiet inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 text-[16px] font-semibold"
         >
           {open ? 'Hide filters' : 'Filters'}
         </button>
@@ -182,7 +185,7 @@ export function BrandList({ rows, shops }: { rows: BrandRow[]; shops: string[] }
           <legend className={legend}>Shop</legend>
           <div className="flex flex-col gap-1">
             {shops.map((shop) => (
-              <label key={shop} className={`${checkRow} min-h-9`}>
+              <label key={shop} className={checkRow}>
                 <input type="checkbox" checked={shopsOn.has(shop)} onChange={() => setShopsOn((s) => toggle(s, shop))} className={checkbox} />
                 {shop}
               </label>
@@ -196,20 +199,20 @@ export function BrandList({ rows, shops }: { rows: BrandRow[]; shops: string[] }
         </label>
       </aside>
 
-      <section aria-label="Phones" className="rise min-w-0 flex-[999_1_640px]">
+      <section aria-label="Phones" className="min-w-0 flex-[999_1_640px]">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="m-0 text-[15px] text-ink-2" aria-live="polite">
+          <p className="m-0 text-[16px] text-ink-2" aria-live="polite">
             <strong className="text-ink">
               {shown.length} {shown.length === 1 ? 'phone' : 'phones'}
             </strong>
             {summary}
           </p>
-          <label className="flex items-center gap-2 text-[14px] text-ink-3">
+          <label className="flex items-center gap-2.5 text-[15px] text-ink-3">
             Sort
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              className="h-10 rounded-xl border border-line-strong bg-card px-3 text-[14px] text-ink"
+              className="h-11 rounded-full border border-line-strong bg-card px-4 text-[15px] font-semibold text-ink"
             >
               <option value="low">Price: low to high</option>
               <option value="high">Price: high to low</option>
@@ -219,48 +222,40 @@ export function BrandList({ rows, shops }: { rows: BrandRow[]; shops: string[] }
         </div>
 
         {shown.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-[28px] bg-panel px-6 py-5 text-[15px] text-ink-2">
+          <div className="flex flex-col items-start gap-3 rounded-[28px] bg-silver px-6 py-5 text-[16px] text-ink-2">
             No phone matches these filters.
-            <button type="button" onClick={reset} className="cursor-pointer font-semibold text-accent">
+            <button type="button" onClick={reset} className="min-h-11 cursor-pointer font-bold text-link">
               Clear filters
             </button>
           </div>
         ) : (
-          <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-3 p-0 sm:gap-4">
             {shown.map((p) => (
-              <li key={p.row.phoneId} className="flex min-w-0 flex-[1_1_260px]">
-                <Link href={p.row.href} className="lift edge-card flex w-full flex-col gap-2.5 rounded-[28px] bg-card p-[22px]">
+              <li key={p.row.phoneId} className="flex min-w-0 [contain-intrinsic-size:auto_180px] [content-visibility:auto]">
+                <Link href={p.row.href} className="lift relative flex min-h-[172px] w-full flex-col overflow-hidden rounded-[28px] bg-card p-5 pr-[104px] sm:p-6 sm:pr-[108px]">
                   <ViewTransition name={`phone-${p.row.phoneId}`} share="morph" default="none">
-                    <span className="text-[17px] font-semibold">{p.row.model}</span>
+                    <span className="text-[18px] font-bold leading-[1.25] tracking-[-0.015em]">{p.row.model}</span>
                   </ViewTransition>
-                  <span className="flex flex-wrap gap-1.5">
-                    {configLabel(p.row)
-                      .split(' · ')
-                      .map((c) => (
-                        <span key={c} className="rounded-lg bg-panel px-[9px] py-1 text-[13px] font-semibold">
-                          {c}
-                        </span>
-                      ))}
-                  </span>
-                  <span className="mt-1 flex items-baseline gap-2">
-                    <span className={`font-display text-[24px] font-bold tracking-[-0.03em] ${p.standing.kind === 'stock' ? '' : 'text-ink-3'}`}>
+                  <span className="mt-0.5 text-[15px] text-ink-2">{configLabel(p.row)}</span>
+                  <span className="mt-auto pt-3">
+                    <span className={`block whitespace-nowrap text-[26px] font-bold leading-[1.2] tracking-[-0.03em] ${p.standing.kind === 'stock' ? '' : 'text-ink-3'}`}>
                       {rupees(p.price)}
                     </span>
-                    <span className="text-[14px] text-ink-3">
+                    <span className="block text-[14px] text-ink-2">
                       {p.standing.kind === 'stock'
                         ? `${p.shops} ${p.shops === 1 ? 'shop' : 'shops'}`
                         : p.standing.kind === 'out'
-                          ? 'out of stock'
+                          ? 'Out of stock'
                           : `Last seen ${p.standing.on}`}
                     </span>
+                    {p.company !== null && (
+                      <span className="mt-1 block text-[14px] text-live-ink">
+                        Company warranty <span className="whitespace-nowrap">{rupees(p.company.priceLkr)}</span>
+                        {p.company.inStock ? '' : ', out of stock'}
+                      </span>
+                    )}
                   </span>
-                  {p.company !== null && (
-                    <span className="flex items-center gap-2 text-[14px] text-accent">
-                      <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />
-                      Company warranty from {rupees(p.company.priceLkr)}
-                      {p.company.inStock ? '' : ' · out of stock'}
-                    </span>
-                  )}
+                  <PhoneThumb art={p.row.art} className="stand absolute -right-1 top-7 h-[176px] w-[92px]" />
                 </Link>
               </li>
             ))}

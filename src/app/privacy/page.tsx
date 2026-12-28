@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
-import { SiteFooter, SiteHeader } from '../components/SiteChrome'
+import { Breadcrumb, SiteFooter, SiteHeader } from '../components/SiteChrome'
 import { SITE_NAME, canonical } from '@/lib/site'
 
 /**
@@ -16,27 +15,20 @@ export const metadata: Metadata = {
   alternates: { canonical: canonical('/privacy') },
 }
 
-const h2 = 'm-0 font-display text-[22px] font-bold tracking-[-0.02em]'
-const p = 'm-0 text-[16px] leading-relaxed text-ink-2'
-const ul = 'm-0 flex list-disc flex-col gap-1 pl-5 text-[16px] leading-relaxed text-ink-2'
+const h2 = 'm-0 mt-4 text-[24px] font-bold tracking-[-0.02em]'
+const p = 'm-0 text-[17px] leading-relaxed text-ink-2'
+const ul = 'm-0 flex list-disc flex-col gap-1 pl-5 text-[17px] leading-relaxed text-ink-2'
 
 export default function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[760px] px-4 pb-20 pt-7 sm:px-6">
-        <nav aria-label="Breadcrumb" className="text-[14px] text-ink-3">
-          <Link href="/" className="text-ink-3">
-            Home
-          </Link>{' '}
-          <span aria-hidden>/</span> Privacy
-        </nav>
-        <h1 className="m-0 mt-6 font-display text-[clamp(40px,5.6vw,56px)] font-bold leading-none tracking-[-0.045em]">
-          Privacy
-        </h1>
-        <p className="m-0 mt-3 text-[14px] text-ink-3">Last updated 2 November 2026</p>
+      <main className="mx-auto max-w-[760px] px-4 sm:px-6">
+        <Breadcrumb parent={{ href: '/', label: 'Home' }} here="Privacy" />
+        <h1 className="m-0 mt-4 text-[40px] font-bold leading-none tracking-[-0.035em] sm:text-[52px]">Privacy</h1>
+        <p className="m-0 mt-3 text-[15px] text-ink-3">Last updated 2 November 2026</p>
 
-        <div className="rise mt-8 flex flex-col gap-5 rounded-[28px] bg-panel p-6 sm:p-8">
+        <div className="mt-8 flex flex-col gap-5">
           <p className={p}>
             {SITE_NAME} compares phone prices across Sri Lankan shops. You don’t need an account, and
             we never ask for your name, email or phone number.
@@ -68,11 +60,11 @@ export default function PrivacyPage() {
             thumbnails load from YouTube, so YouTube sees your IP address when you open one of those
             pages. The player itself loads only when you press play, in YouTube’s privacy-enhanced
             mode; from then on the{' '}
-            <a href="https://www.youtube.com/t/terms" className="text-accent underline underline-offset-2" rel="noopener">
+            <a href="https://www.youtube.com/t/terms" className="text-link underline underline-offset-2" rel="noopener">
               YouTube Terms of Service
             </a>{' '}
             and{' '}
-            <a href="https://policies.google.com/privacy" className="text-accent underline underline-offset-2" rel="noopener">
+            <a href="https://policies.google.com/privacy" className="text-link underline underline-offset-2" rel="noopener">
               Google’s Privacy Policy
             </a>{' '}
             apply, and the video may show YouTube’s ads.
@@ -81,7 +73,7 @@ export default function PrivacyPage() {
           <h2 className={h2}>Opting out</h2>
           <p className={p}>
             You can block cookies in your browser settings, or install Google’s{' '}
-            <a href="https://tools.google.com/dlpage/gaoptout" className="text-accent underline underline-offset-2" rel="noopener">
+            <a href="https://tools.google.com/dlpage/gaoptout" className="text-link underline underline-offset-2" rel="noopener">
               Analytics opt-out add-on
             </a>
             . The site works the same either way.

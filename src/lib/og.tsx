@@ -8,7 +8,8 @@ import { brandStyle } from '@/lib/site'
 
 /**
  * The share images: what WhatsApp, Facebook and Google show for a link.
- * Liquid Glass, light only (decisions, 2026-11-10 "Share images").
+ * Layout from Liquid Glass (decisions, 2026-11-10 "Share images") in Showroom's
+ * colours, light only.
  *
  * Drawn by `next/og`, which reads flexbox and a subset of CSS and takes only
  * ttf, otf or woff fonts, so it can't use the woff2 files `next/font` serves.
@@ -31,13 +32,13 @@ const fonts = Promise.all([
   { name: 'Inter', data: bold, weight: 700 as const, style: 'normal' as const },
 ])
 
-export const INK = '#1A1F2B'
-export const MUTED = '#545B69'
-export const LABEL = '#646B79'
-export const BLUE = '#3467D7'
-export const GREEN = '#3DBA6E'
-export const BEST_INK = '#1E7A55'
-export const COMPANY_INK = '#3B55C9'
+export const INK = '#1B1C28'
+export const MUTED = '#474B5A'
+export const LABEL = '#535768'
+export const BLUE = '#38345F'
+export const GREEN = '#1F7A52'
+export const BEST_INK = '#17573A'
+export const COMPANY_INK = '#38345F'
 
 const EDGE = '1.5px solid rgba(255,255,255,0.95)'
 const SHADOW = '0 14px 40px -18px rgba(30,45,90,0.35)'
@@ -124,11 +125,11 @@ export async function ogImage({ body, footer }: { body: ReactNode; footer: React
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '48px 56px',
-          backgroundColor: '#F2F3F7',
+          backgroundColor: '#F7F8FA',
           backgroundImage: [
-            'radial-gradient(circle at 8% 0%, rgba(52,103,215,0.26), rgba(52,103,215,0) 45%)',
-            'radial-gradient(circle at 96% 12%, rgba(61,186,110,0.20), rgba(61,186,110,0) 40%)',
-            'radial-gradient(circle at 60% 105%, rgba(224,166,58,0.20), rgba(224,166,58,0) 42%)',
+            'radial-gradient(circle at 8% 0%, rgba(91,87,136,0.30), rgba(91,87,136,0) 45%)',
+            'radial-gradient(circle at 96% 12%, rgba(174,203,223,0.60), rgba(174,203,223,0) 40%)',
+            'radial-gradient(circle at 60% 105%, rgba(227,192,181,0.55), rgba(227,192,181,0) 42%)',
           ].join(', '),
           color: INK,
           fontFamily: 'Inter',

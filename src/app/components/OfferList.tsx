@@ -2,138 +2,149 @@
 
 import { useState } from 'react'
 
-import type { Warranty } from '@/db/schema'
-import { WARRANTY_BADGE, dayLabel, isCompany, rupees, type Offer } from '@/lib/prices'
+import { WARRANTY_TITLE, dayLabel, isCompany, rupees, type Offer } from '@/lib/prices'
+import { OutIcon } from './icons'
 
 /**
- * Every price for one phone, each with its warranty badge, and the "Company
- * warranty only" switch. Offers arrive in `sortOffers` order, so the first
- * current in-stock one shown is the cheapest: its row is tinted and carries the
- * "Cheapest" pill, as on PCPrice.lk's table.
+ * Every price for one phone, each with its warranty, and the "Company warranty
+ * only" switch. Offers arrive in `sortOffers` order, so the first current
+ * in-stock one shown is the cheapest: its row takes the page's finish and
+ * carries the "Cheapest" pill. The other in-stock rows say how much more.
  *
  * The full list is in the server HTML; the switch only hides rows.
  */
 
-const BADGE: Record<Warranty, string> = {
-  company: 'bg-company text-company-ink',
-  // "Apple warranty" in the company colour (decisions, 2026-10-25).
-  apple: 'bg-company text-company-ink',
-  shop: 'bg-shop text-shop-ink',
-  unstated: 'edge-strong text-ink-3',
-}
-
 const live = (o: Offer) => o.inStock && !o.stale
 const stockText = (o: Offer) => (o.stale ? `Last seen ${dayLabel(o.seenAt)}` : o.inStock ? 'In stock' : 'Out of stock')
 const key = (o: Offer) => `${o.shop}|${o.warranty}`
+const warrantyLine = (o: Offer) => o.warrantyText ?? 'No warranty on the listing'
 
-function Badge({ warranty, small = false }: { warranty: Warranty; small?: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full font-bold ${
-        small ? 'h-6 px-[9px] text-[12px]' : 'h-[26px] px-2.5 text-[13px]'
-      } ${BADGE[warranty]}`}
-    >
-      {WARRANTY_BADGE[warranty]}
+const BEST = 'bg-[var(--wall,var(--color-lilac))]'
+
+function Stock({ offer }: { offer: Offer }) {
+  return live(offer) ? (
+    <span className="whitespace-nowrap text-[15px] font-semibold text-live-ink">
+      <span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-live align-[1px]" />
+      In stock
     </span>
+  ) : (
+    <span className="whitespace-nowrap text-[15px] font-semibold text-ink-3">{stockText(offer)}</span>
   )
 }
 
-function Price({ offer }: { offer: Offer }) {
+function Price({ offer, best }: { offer: Offer; best: Offer | null }) {
+  const isBest = offer === best
+  const more = best && !isBest && live(offer) ? offer.priceLkr - best.priceLkr : 0
   return (
-    <span className={`flex-none whitespace-nowrap text-[17px] ${live(offer) ? 'font-bold' : 'font-semibold text-ink-3'}`}>
-      {rupees(offer.priceLkr)}
-    </span>
+    <>
+      <span
+        className={`whitespace-nowrap tracking-[-0.03em] ${isBest ? 'text-[26px] lg:text-[34px]' : 'text-[21px] lg:text-[24px]'} ${
+          live(offer) ? 'font-bold' : 'text-ink-3'
+        }`}
+      >
+        {rupees(offer.priceLkr)}
+      </span>
+      {more > 0 && <span className="block text-[14px] text-ink-2">{rupees(more)} more</span>}
+    </>
   )
 }
 
 function ShopName({ shop, best }: { shop: string; best: boolean }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1">
       {shop}
-      {best && (
-        <span className="inline-flex h-[22px] items-center whitespace-nowrap rounded-full bg-accent px-[9px] text-[12px] font-semibold text-on-accent">
-          Cheapest
-        </span>
-      )}
+      {best && <span className="whitespace-nowrap rounded-full bg-ink px-[11px] py-[3px] text-[13px] font-bold tracking-normal text-paper">Cheapest</span>}
     </span>
   )
 }
 
-export function OfferList({ offers }: { offers: Offer[] }) {
+function Visit({ offer, best }: { offer: Offer; best: boolean }) {
+  return (
+    <a
+      href={offer.url}
+      target="_blank"
+      rel="noopener nofollow"
+      className={`${best ? 'btn' : 'btn-quiet'} inline-flex min-h-[46px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-[18px] text-[15px] font-bold`}
+    >
+      Visit shop <OutIcon />
+      <span className="sr-only"> (opens {offer.shop} in a new tab)</span>
+    </a>
+  )
+}
+
+export function OfferList({ offers, note }: { offers: Offer[]; note?: string }) {
   const [companyOnly, setCompanyOnly] = useState(false)
   const shown = companyOnly ? offers.filter((o) => isCompany(o.warranty)) : offers
   const best = shown.find(live) ?? null
 
   return (
-    <section aria-labelledby="every-price" className="mt-5 flex flex-col gap-3 sm:mt-10 sm:gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <h2 id="every-price" className="m-0 font-display text-[24px] font-bold tracking-[-0.03em] sm:text-[30px]">
-          Every price <span className="text-ink-3">{shown.length}</span>
-        </h2>
+    <section id="offers" aria-labelledby="every-price" className="pt-[60px] sm:pt-[104px]">
+      <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:mb-7 sm:flex-row sm:items-end sm:gap-6">
+        <div>
+          <h2 id="every-price" className="m-0 text-[31px] font-bold leading-[1.1] tracking-[-0.025em] sm:text-[40px]">
+            Every price
+          </h2>
+          {note && <p className="m-0 mt-2.5 text-[16px] text-ink-3 sm:text-[17px]">{note}</p>}
+        </div>
         <button
           type="button"
-          aria-pressed={companyOnly}
+          role="switch"
+          aria-checked={companyOnly}
           onClick={() => setCompanyOnly((on) => !on)}
-          className="btn glass inline-flex h-11 cursor-pointer items-center gap-2 rounded-full pl-1.5 pr-3.5 text-[13px] font-semibold text-ink sm:h-12 sm:gap-3 sm:pl-2 sm:pr-[18px] sm:text-[15px]"
+          className="inline-flex min-h-12 cursor-pointer items-center gap-3 whitespace-nowrap rounded-full text-[16px] font-semibold"
         >
-          <span
-            aria-hidden
-            className={`relative h-6 w-9 rounded-full transition-colors motion-reduce:transition-none sm:h-7 sm:w-11 ${
-              companyOnly ? 'bg-accent' : 'bg-line-strong'
-            }`}
-          >
+          <span aria-hidden className={`relative h-8 w-[52px] flex-none rounded-full transition-colors motion-reduce:transition-none ${companyOnly ? 'bg-accent' : 'bg-line-strong'}`}>
             <span
-              className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/20%)] transition-[left] motion-reduce:transition-none sm:h-[22px] sm:w-[22px] ${
-                companyOnly ? 'left-[15px] sm:left-[19px]' : 'left-[3px]'
-              }`}
+              className={`absolute left-1 top-1 h-6 w-6 rounded-full transition-transform motion-reduce:transition-none ${companyOnly ? 'translate-x-5 bg-on-accent' : 'bg-white'}`}
             />
           </span>
-          <span className="sm:hidden">Company only</span>
-          <span className="hidden sm:inline">Company warranty only</span>
+          Company warranty only
         </button>
       </div>
 
-      {shown.length === 0 ? (
-        <p className="m-0 rounded-[28px] bg-panel px-5 py-4 text-[15px] text-ink-2">
-          No shop lists this phone with company warranty right now.
-        </p>
-      ) : (
+      <div role="status">
+        {companyOnly && !best && (
+          <p className="m-0 mb-4 rounded-3xl bg-lilac px-6 py-[18px] text-[16px] leading-normal">
+            <strong className="font-bold">No company-warranty phone is in stock.</strong>{' '}
+            {shown.length > 0 ? 'The prices below are for reference. ' : 'No shop lists one right now. '}
+            Turn this off to see shop-warranty prices.
+          </p>
+        )}
+      </div>
+
+      {shown.length > 0 && (
         <>
-          <div className="edge-card hidden overflow-x-auto rounded-[28px] bg-card md:block">
-            <table className="w-full min-w-[720px] border-collapse text-[15px]">
+          <div className="hidden overflow-hidden rounded-[36px] bg-card lg:block">
+            <table className="w-full border-collapse text-[16px]">
               <thead>
-                <tr className="text-left text-[13px] uppercase tracking-[0.06em] text-ink-3">
-                  <th scope="col" className="px-6 py-4 font-semibold">Shop</th>
-                  <th scope="col" className="px-3 py-4 font-semibold">Warranty</th>
-                  <th scope="col" className="px-3 py-4 font-semibold">Stock</th>
-                  <th scope="col" className="px-3 py-4 text-right font-semibold">Price</th>
-                  <th scope="col" className="px-6 py-4">
+                <tr className="text-left text-[14px] text-ink-3">
+                  <th scope="col" className="pb-3.5 pt-[22px] font-semibold pl-8 pr-4">Shop</th>
+                  <th scope="col" className="px-4 pb-3.5 pt-[22px] font-semibold">Warranty</th>
+                  <th scope="col" className="px-4 pb-3.5 pt-[22px] font-semibold">Stock</th>
+                  <th scope="col" className="px-4 pb-3.5 pt-[22px] text-right font-semibold">Price</th>
+                  <th scope="col" className="pr-8">
                     <span className="sr-only">Link</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((o) => (
-                  <tr key={key(o)} className={`row border-t border-line ${o === best ? 'bg-cheapest' : ''}`}>
-                    <td className="px-6 py-[18px] font-semibold">
+                  <tr key={key(o)} className={`*:py-5 ${o === best ? `${BEST} *:py-7` : 'border-t border-line-soft'}`}>
+                    <td className="text-[18px] font-bold tracking-[-0.015em] pl-8 pr-4">
                       <ShopName shop={o.shop} best={o === best} />
                     </td>
-                    <td className="px-3 py-[18px]">
-                      <span className="flex flex-col items-start gap-1">
-                        <Badge warranty={o.warranty} />
-                        <span className="text-[13px] text-ink-3">{o.warrantyText ?? 'No warranty on the listing'}</span>
-                      </span>
+                    <td className="px-4">
+                      <strong className="block font-bold">{WARRANTY_TITLE[o.warranty]}</strong>
+                      <span className="text-[15px] text-ink-2">{warrantyLine(o)}</span>
                     </td>
-                    <td className="px-3 py-[18px]">
-                      <span className={live(o) ? 'font-semibold text-best-ink' : 'text-ink-3'}>{stockText(o)}</span>
+                    <td className="px-4">
+                      <Stock offer={o} />
                     </td>
-                    <td className="px-3 py-[18px] text-right">
-                      <Price offer={o} />
+                    <td className="px-4 text-right">
+                      <Price offer={o} best={best} />
                     </td>
-                    <td className="px-6 py-[18px] text-right">
-                      <a href={o.url} target="_blank" rel="noopener nofollow" className="btn inline-flex h-9 items-center whitespace-nowrap rounded-full bg-cheapest px-3.5 font-semibold text-accent">
-                        Visit shop →<span className="sr-only"> (opens {o.shop} in a new tab)</span>
-                      </a>
+                    <td className="pr-8 text-right">
+                      <Visit offer={o} best={o === best} />
                     </td>
                   </tr>
                 ))}
@@ -141,33 +152,34 @@ export function OfferList({ offers }: { offers: Offer[] }) {
             </table>
           </div>
 
-          <ul className="m-0 flex list-none flex-col gap-3 p-0 md:hidden">
-            {shown.map((o) => (
-              <li key={key(o)}>
-                <a
-                  href={o.url}
-                  target="_blank"
-                  rel="noopener nofollow"
-                  className={`lift flex items-center gap-3 rounded-3xl p-4 ${o === best ? 'bg-cheapest shadow-[inset_0_0_0_1.5px_var(--color-accent)]' : 'edge-card bg-card'}`}
-                >
-                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="text-[16px] font-semibold">
-                      <ShopName shop={o.shop} best={o === best} />
-                    </span>
-                    <span className="flex flex-wrap items-center gap-2">
-                      <Badge warranty={o.warranty} small />
-                      <span className={`text-[13px] ${live(o) ? 'font-semibold text-best-ink' : 'text-ink-3'}`}>{stockText(o)}</span>
-                    </span>
+          <ul className="m-0 list-none overflow-hidden rounded-[28px] bg-card p-0 lg:hidden">
+            {shown.map((o, i) => (
+              <li
+                key={key(o)}
+                className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-5 py-4 ${o === best ? BEST : i > 0 && shown[i - 1] !== best ? 'border-t border-line-soft' : ''}`}
+              >
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[18px] font-bold tracking-[-0.015em]">
+                    <ShopName shop={o.shop} best={o === best} />
                   </span>
-                  <Price offer={o} />
-                  <span className="sr-only"> (opens {o.shop} in a new tab)</span>
-                </a>
+                  <strong className="text-[16px] font-bold">{WARRANTY_TITLE[o.warranty]}</strong>
+                  <span className="text-[15px] leading-[1.4] text-ink-2">{warrantyLine(o)}</span>
+                  <span className="mt-1">
+                    <Stock offer={o} />
+                  </span>
+                </div>
+                <div className="flex flex-col items-end justify-between gap-3 text-right">
+                  <span>
+                    <Price offer={o} best={best} />
+                  </span>
+                  <Visit offer={o} best={o === best} />
+                </div>
               </li>
             ))}
           </ul>
 
           {shown.some((o) => !live(o)) && (
-            <p className="m-0 text-[13px] text-ink-3">
+            <p className="m-0 mt-4 text-[15px] text-ink-3">
               An out-of-stock or last-seen price is shown for reference and never counts as the cheapest.
             </p>
           )}

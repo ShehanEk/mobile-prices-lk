@@ -50,7 +50,7 @@ export const BRAND_SLUGS: string[] = [...BY_SLUG.keys()]
 export const brandFromSlug = (value: string): string | null => BY_SLUG.get(value) ?? null
 
 /**
- * Pale tint and darker ink per brand, for tiles and the brand page band. The
+ * Pale tint and darker ink per brand, for the share images. The
  * first eight are the canvas's; the canvas has none for the other eight, which
  * reuse them in the same order. Brands are text, never logos (decisions,
  * 2026-10-23).
@@ -66,18 +66,9 @@ const TINTS: [tint: string, ink: string][] = [
   ['#FCF0DC', '#8C5E1A'], // realme
 ]
 
-const tintIndex = (brand: string) => Math.max(0, BRANDS.indexOf(brand)) % TINTS.length
-
-/** The hex pair, for OG images (no CSS variables there). */
 export function brandStyle(brand: string): { tint: string; ink: string } {
-  const [tint, ink] = TINTS[tintIndex(brand)]
+  const [tint, ink] = TINTS[Math.max(0, BRANDS.indexOf(brand)) % TINTS.length]
   return { tint, ink }
-}
-
-/** The same pair as CSS variables, for pages: globals.css swaps them in dark mode. */
-export function brandVars(brand: string): { tint: string; ink: string } {
-  const i = tintIndex(brand)
-  return { tint: `var(--brand-${i}-tint)`, ink: `var(--brand-${i}-ink)` }
 }
 
 /** The home page's "Latest flagships", in card order; edited by hand when new flagships launch. */
@@ -91,6 +82,9 @@ export const FLAGSHIPS = [
   { brand: 'Google', model: 'Pixel 10 Pro' },
   { brand: 'Google', model: 'Pixel 10' },
 ] as const
+
+/** The phone beside the home page's search box; the first of FLAGSHIPS stands in if it has no price. */
+export const HERO_PHONE = 'Galaxy S26 Ultra'
 
 /** "Samsung Galaxy S26 Ultra": the name people search for. */
 export const phoneName = (p: { brand: string; model: string }) => `${p.brand} ${p.model}`

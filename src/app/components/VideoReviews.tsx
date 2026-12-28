@@ -7,18 +7,16 @@ export function VideoReviews({ reviews }: { reviews: PhoneReview[] }) {
   if (reviews.length === 0) return null
 
   return (
-    <section aria-labelledby="reviews" className="mt-5 flex flex-col gap-3 sm:mt-16 sm:gap-4">
-      <h2 id="reviews" className="m-0 font-display text-[24px] font-bold tracking-[-0.03em] sm:text-[30px]">
+    <section aria-labelledby="reviews" className="pt-[60px] sm:pt-[104px]">
+      <h2 id="reviews" className="m-0 mb-5 text-[31px] font-bold leading-[1.1] tracking-[-0.025em] sm:mb-7 sm:text-[40px]">
         Video reviews
       </h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-3 sm:gap-4">
+      <div className="grid gap-6 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] sm:gap-4">
         {reviews.map((r) => (
-          <div key={r.videoId} className="edge-card flex min-w-0 flex-col rounded-[26px] bg-card p-1.5 sm:rounded-[28px] sm:p-2">
+          <div key={r.videoId} className="flex min-w-0 flex-col">
             <ReviewPlayer videoId={r.videoId} title={r.title} />
-            <div className="flex flex-col gap-1 px-3 pb-2.5 pt-3 sm:px-3 sm:pb-3 sm:pt-3.5">
-              <span className="text-[16px] font-semibold leading-[1.3] sm:text-[17px]">{r.title}</span>
-              <span className="text-[13px] text-ink-2 sm:text-[14px]">{r.channel}</span>
-            </div>
+            <h3 className="m-0 mt-4 text-[17px] font-bold leading-[1.35] tracking-[-0.01em]">{r.title}</h3>
+            <p className="m-0 mt-1 text-[15px] text-ink-3">{r.channel}</p>
           </div>
         ))}
       </div>
