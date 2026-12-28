@@ -327,3 +327,25 @@ From the SEO audit, approved by Shehan.
 - **One page per memory and storage configuration stays.** Revisit if Search
   Console reports many "Duplicate, Google chose different canonical" pages
   four weeks after launch.
+
+## 2026-12-28 — Blocked shops are read through Firecrawl
+
+Asked for by Shehan. lifemobile.lk and simplytek.lk answer us with 403, so
+once a direct request is blocked the rest of that run goes through Firecrawl
+(`src/lib/firecrawl.ts`). This replaces, for these two shops, the 2026-10-23
+rule that a shop which blocks automated access is left out. robots.txt is
+still respected; shops not opted in with `firecrawlFallback` are unaffected.
+
+**Cost.** One credit a page, at most 200 pages per shop per run. Dry run on
+2026-12-28: simplytek.lk 1 page, 129 rows, all priced; lifemobile.lk 73
+pages, 2,499 rows, 2,407 priced, 22 minutes (about 18 s a page).
+
+## 2026-12-28 — Firecrawl shops are crawled weekly
+
+Asked for by Shehan. lifemobile.lk and simplytek.lk run on Sunday night
+(22:30 and 23:00 Sri Lanka time) instead of nightly: about 320 credits a month
+rather than 2,200. Their prices stay current for 10 days instead of 7, and the
+daily history is filled in between crawls, or a shop that is always cheaper
+would show as a price drop on `/deals` (`src/lib/weekly.ts`).
+
+**Cost.** A price at these two shops can be up to 10 days old.

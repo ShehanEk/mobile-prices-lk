@@ -1,3 +1,4 @@
+import { createFallbackGet } from '@/lib/firecrawl'
 import { politeGet } from '@/lib/http'
 
 import type { Category, ScrapeOptions, ScrapedRow, Scraper } from './types'
@@ -35,6 +36,8 @@ export type WooConfig = {
    * front of the title when the name does not already contain it.
    */
   brandAttribute?: string
+  /** Read through Firecrawl once the shop answers 403 or 429 (src/lib/firecrawl.ts). */
+  firecrawlFallback?: boolean
 }
 
 const PER_PAGE = 100
@@ -321,8 +324,9 @@ export function createWooScraper(config: WooConfig): Scraper {
       let failedGroups = 0
 
       /** Every request goes through here: a 403 or 429 stops the shop. */
+      const fetchPage = config.firecrawlFallback ? createFallbackGet(config.shop, log) : politeGet
       const get = async (url: string) => {
-        const res = await politeGet(url)
+        const res = await fetchPage(url)
         assertNotBlocked(config.shop, res.status, url)
         return res
       }
