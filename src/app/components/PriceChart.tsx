@@ -1,120 +1,118 @@
 import { rupees, type HistoryPoint } from '@/lib/prices'
+import type { Verdict } from '@/lib/verdict'
 
 /**
- * Lowest in-stock price per day over 90 days: any warranty (ink) and company
- * warranty (blue). Server-rendered SVG, no JavaScript, as on PCPrice.lk.
- *
- * Two drawings of the same data, as on the canvas: labelled axes from 640px,
- * and a bare line with a "Down Rs … since …" caption below it, where axis
- * labels would shrink past reading. Callers render it only with ≥ 2 points.
+ * Lowest in-stock price per day over 90 days: any warranty (solid) and company
+ * warranty (dashed). Server-rendered, no JavaScript. The line stretches to the
+ * tile; its labels are HTML over it, so they keep their size at every width.
+ * Callers render it only with ≥ 2 points.
  */
 
-const dayFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const dayFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const dayLabel = (iso: string) => dayFormat.format(new Date(`${iso}T00:00:00Z`))
-const thousands = (n: number) => `${Math.round(n / 1000)}k`
 
-type Box = { width: number; left: number; top: number; bottom: number }
-const WIDE: Box = { width: 640, left: 56, top: 20, bottom: 160 }
-const NARROW: Box = { width: 320, left: 0, top: 10, bottom: 110 }
+type Tag = { x: number; y: number; price: number; text: string; side: 'above' | 'below' }
 
-function plot(points: HistoryPoint[], box: Box) {
-  const values = points.flatMap((p) => (p.companyLkr === null ? [p.anyLkr] : [p.anyLkr, p.companyLkr]))
-  const min = Math.min(...values)
-  const max = Math.max(...values)
-  const span = max - min || 1
-  const x = (i: number) => box.left + (i * (box.width - box.left)) / (points.length - 1)
-  const y = (v: number) => box.top + (1 - (v - min) / span) * (box.bottom - box.top)
-  const line = (pick: (p: HistoryPoint) => number | null) =>
-    points
-      .flatMap((p, i) => {
-        const v = pick(p)
-        return v === null ? [] : [`${x(i).toFixed(1)},${y(v).toFixed(1)}`]
-      })
-      .join(' ')
-  const last = points.length - 1
-  return {
-    min,
-    max,
-    any: line((p) => p.anyLkr),
-    company: line((p) => p.companyLkr),
-    end: { x: x(last), y: y(points[last].anyLkr) },
-  }
+function Marker({ tag, backed }: { tag: Tag; backed: boolean }) {
+  // Labels near an edge run inwards from it, so they never leave the tile. With a second line to cross, they are backed.
+  const align = tag.x < 16 ? 'left-0 text-left' : tag.x > 84 ? 'right-0 text-right' : 'left-1/2 -translate-x-1/2 text-center'
+  return (
+    <span className="absolute h-0 w-0" style={{ left: `${tag.x}%`, top: `${tag.y}%` }}>
+      <span className="absolute -left-[7px] -top-[7px] h-3.5 w-3.5 rounded-full border-3 border-card bg-accent shadow-[0_0_0_1px_var(--color-accent)]" />
+      <span className={`absolute whitespace-nowrap leading-[1.25] ${align} ${tag.side === 'above' ? 'bottom-3.5' : 'top-3.5'} ${backed ? 'rounded-lg bg-sky/85' : ''}`}>
+        <span className="block text-[15px] font-bold tracking-[-0.02em]">{rupees(tag.price)}</span>
+        <span className="block text-[13px] text-ink-2">{tag.text}</span>
+      </span>
+    </span>
+  )
 }
 
-export function PriceChart({ points }: { points: HistoryPoint[] }) {
+export function PriceChart({ points, verdict }: { points: HistoryPoint[]; verdict: Verdict | null }) {
   const first = points[0]
   const last = points[points.length - 1]
   const company = points.filter((p) => p.companyLkr !== null)
   const hasCompany = company.length > 1
-  const wide = plot(points, WIDE)
-  const narrow = plot(points, NARROW)
 
-  const change = last.anyLkr - first.anyLkr
-  const since =
-    change < 0
-      ? `Down ${rupees(-change)} since ${dayLabel(first.day)}`
-      : change > 0
-        ? `Up ${rupees(change)} since ${dayLabel(first.day)}`
-        : `No change since ${dayLabel(first.day)}`
+  const values = points.flatMap((p) => (hasCompany && p.companyLkr !== null ? [p.anyLkr, p.companyLkr] : [p.anyLkr]))
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const start = Date.parse(first.day)
+  const x = (day: string) => (100 * (Date.parse(day) - start)) / (Date.parse(last.day) - start)
+  const y = (v: number) => (max === min ? 50 : 100 * (1 - (v - min) / (max - min)))
+  const path = (list: { day: string; v: number }[]) => list.map((p) => `${x(p.day).toFixed(2)},${y(p.v).toFixed(2)}`).join(' ')
+  const any = path(points.map((p) => ({ day: p.day, v: p.anyLkr })))
+
+  const low = points.reduce((a, b) => (b.anyLkr < a.anyLkr ? b : a))
+  const high = points.reduce((a, b) => (b.anyLkr > a.anyLkr ? b : a))
+  const flat = low.anyLkr === high.anyLkr
+  const isLow = last.anyLkr === low.anyLkr
+  const isHigh = last.anyLkr === high.anyLkr
+  // The latest price sits on the side the high or low label leaves free.
+  const upper = last.anyLkr - low.anyLkr >= high.anyLkr - last.anyLkr
+  const tags: Tag[] = [
+    ...(isLow || flat ? [] : [{ x: x(low.day), y: y(low.anyLkr), price: low.anyLkr, text: `Lowest, ${dayLabel(low.day)}`, side: 'below' as const }]),
+    ...(isHigh || flat ? [] : [{ x: x(high.day), y: y(high.anyLkr), price: high.anyLkr, text: `Highest, ${dayLabel(high.day)}`, side: 'above' as const }]),
+    {
+      x: 100,
+      y: y(last.anyLkr),
+      price: last.anyLkr,
+      text: flat ? 'Latest' : isLow ? 'Latest, the lowest' : isHigh ? 'Latest, the highest' : 'Latest',
+      side: flat || isHigh ? 'above' : isLow ? 'below' : upper ? 'below' : 'above',
+    },
+  ]
+
   const label =
     `Lowest in-stock price from ${dayLabel(first.day)} to ${dayLabel(last.day)}: ${rupees(first.anyLkr)} to ${rupees(last.anyLkr)}` +
-    (hasCompany
-      ? `; with company warranty ${rupees(company[0].companyLkr!)} to ${rupees(company[company.length - 1].companyLkr!)}.`
-      : '.')
+    (hasCompany ? `; with company warranty ${rupees(company[0].companyLkr!)} to ${rupees(company[company.length - 1].companyLkr!)}.` : '.') +
+    (flat ? '' : ` Lowest ${rupees(low.anyLkr)} on ${dayLabel(low.day)}, highest ${rupees(high.anyLkr)} on ${dayLabel(high.day)}.`)
 
   return (
-    <figure className="m-0 min-w-0 flex-[2_1_560px] rounded-[28px] bg-panel p-5 sm:rounded-[32px] sm:p-7">
-      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 sm:mb-[18px]">
-        <span className="font-display text-[20px] font-bold tracking-[-0.02em] sm:text-[24px]">
-          <span className="sm:hidden">Lowest price, 90 days</span>
-          <span className="hidden sm:inline">Lowest price, last 90 days</span>
-        </span>
-        <span className="w-full text-[14px] text-ink-2 sm:hidden">{since}</span>
-        <span className="hidden gap-4 text-[14px] text-ink-2 sm:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1 w-3.5 rounded-sm bg-ink" />
-            Any warranty
-          </span>
-          {hasCompany && (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1 w-3.5 rounded-sm bg-accent" />
+    <figure className="m-0 min-w-0 rounded-[28px] bg-sky p-6 sm:rounded-[36px] sm:p-9">
+      <figcaption>
+        <h2 className="m-0 text-[26px] font-bold leading-[1.15] tracking-[-0.025em] sm:text-[28px]">{verdict?.title ?? 'What the price has done'}</h2>
+        <p className="m-0 mt-2 text-[16px] text-ink-2">
+          The lowest price in stock each day{hasCompany ? '' : ', any warranty'}.
+        </p>
+        {hasCompany && (
+          <p className="m-0 mt-2 flex flex-wrap gap-x-5 text-[14px] text-ink-2">
+            <span className="inline-flex items-center gap-2">
+              <svg aria-hidden width="22" height="4" className="stroke-accent" strokeWidth="3"><path d="M0 2h22" /></svg>
+              Any warranty
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <svg aria-hidden width="22" height="4" className="stroke-ink-3" strokeWidth="2.5" strokeDasharray="5 3"><path d="M0 2h22" /></svg>
               Company warranty
             </span>
-          )}
-        </span>
+          </p>
+        )}
       </figcaption>
 
-      <svg role="img" aria-label={label} viewBox="0 0 640 220" className="hidden h-auto w-full sm:block">
-        <g className="stroke-line-strong" strokeWidth="1">
-          <line x1="56" y1="20" x2="640" y2="20" />
-          <line x1="56" y1="90" x2="640" y2="90" />
-          <line x1="56" y1="160" x2="640" y2="160" />
-        </g>
-        <g fontSize="12" className="fill-ink-3 font-sans">
-          <text x="0" y="24">{thousands(wide.max)}</text>
-          <text x="0" y="94">{thousands((wide.min + wide.max) / 2)}</text>
-          <text x="0" y="164">{thousands(wide.min)}</text>
-          <text x="56" y="210">{dayLabel(first.day)}</text>
-          {points.length > 2 && (
-            <text x="348" y="210" textAnchor="middle">{dayLabel(points[Math.floor(points.length / 2)].day)}</text>
-          )}
-          <text x="640" y="210" textAnchor="end">{dayLabel(last.day)}</text>
-        </g>
-        {hasCompany && <polyline fill="none" className="stroke-accent" strokeWidth="3" strokeLinejoin="round" points={wide.company} />}
-        <polyline fill="none" className="stroke-ink" strokeWidth="3" strokeLinejoin="round" points={wide.any} />
-        <circle cx={Math.min(wide.end.x, 634)} cy={wide.end.y} r="6" className="fill-live stroke-ink" strokeWidth="2" />
-      </svg>
-
-      <svg role="img" aria-label={label} viewBox="0 0 320 120" className="block h-auto w-full sm:hidden">
-        <g className="stroke-line-strong" strokeWidth="1">
-          <line x1="0" y1="10" x2="320" y2="10" />
-          <line x1="0" y1="60" x2="320" y2="60" />
-          <line x1="0" y1="110" x2="320" y2="110" />
-        </g>
-        {hasCompany && <polyline fill="none" className="stroke-accent" strokeWidth="3" strokeLinejoin="round" points={narrow.company} />}
-        <polyline fill="none" className="stroke-ink" strokeWidth="3" strokeLinejoin="round" points={narrow.any} />
-        <circle cx={Math.min(narrow.end.x, 314)} cy={narrow.end.y} r="6" className="fill-live stroke-ink" strokeWidth="2" />
-      </svg>
+      <div role="img" aria-label={label} className="relative mt-4 h-[250px] sm:h-[330px]">
+        <div className="absolute inset-x-1.5 bottom-[58px] top-[58px]">
+          <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+            <polygon points={`0,122 ${any} 100,122`} className="fill-card" fillOpacity=".55" />
+            {hasCompany && (
+              <polyline
+                points={path(company.map((p) => ({ day: p.day, v: p.companyLkr! })))}
+                fill="none"
+                className="stroke-ink-3"
+                strokeWidth="2.5"
+                strokeDasharray="5 5"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            <polyline points={any} fill="none" className="stroke-accent" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {tags.map((t) => (
+            <Marker key={t.text} tag={t} backed={hasCompany} />
+          ))}
+        </div>
+      </div>
+      <div aria-hidden className="mt-2 flex justify-between text-[13px] text-ink-2">
+        <span>{dayLabel(first.day)}</span>
+        <span>{dayLabel(last.day)}</span>
+      </div>
     </figure>
   )
 }

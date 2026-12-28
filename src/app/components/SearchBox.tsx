@@ -1,53 +1,39 @@
 import Form from 'next/form'
 
+import { SearchIcon } from './icons'
+
 /**
  * Phone search. A plain GET to /search, so it works before JavaScript loads;
  * `next/form` makes the submit a client-side navigation once it has.
  *
- * `large` is the home page's hero box with its Compare button. The header's
- * compact box submits on Enter.
+ * `large` is the home and search pages' box with its Compare button. The
+ * header's compact box submits on Enter.
  */
 export function SearchBox({ large = false, defaultValue }: { large?: boolean; defaultValue?: string }) {
   const id = large ? 'search-hero' : 'search-header'
   return (
-    <Form action="/search" role="search" className={large ? 'w-full max-w-[660px]' : 'w-full'}>
+    <Form action="/search" role="search" className={large ? 'w-full max-w-[600px]' : 'w-full'}>
       <label htmlFor={id} className="sr-only">
-        {large ? 'Search a phone' : 'Search phones'}
+        {large ? 'Which phone?' : 'Search phones'}
       </label>
       <div
-        className={`flex items-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
-          large ? 'glass h-16 gap-3 pl-[22px] pr-2 sm:h-[68px] sm:pl-6' : 'h-11 gap-2.5 bg-panel px-4 text-ink-3'
+        className={`flex items-center rounded-full focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus ${
+          large ? 'h-[68px] gap-2 bg-card pl-[18px] pr-2 shadow-[0_12px_28px_-16px_rgb(27_28_40/28%)] sm:gap-2.5 sm:pl-[22px]' : 'h-[46px] gap-2.5 bg-panel px-4'
         }`}
       >
-        <svg
-          aria-hidden
-          width={large ? 22 : 18}
-          height={large ? 22 : 18}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          className="flex-none"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
+        <SearchIcon size={large ? 22 : 20} />
         <input
           id={id}
           name="q"
           type="search"
           defaultValue={defaultValue}
-          placeholder={large ? 'Try “Galaxy S26 Ultra” or “iPhone 18”' : 'Search phones'}
+          placeholder={large ? 'Galaxy S26 Ultra' : 'Search phones'}
           autoComplete="off"
           enterKeyHint="search"
-          className={`min-w-0 flex-1 bg-transparent text-ink outline-none ${large ? 'text-[17px]' : 'text-[15px]'}`}
+          className={`min-w-0 flex-1 self-stretch bg-transparent font-medium text-ink outline-none ${large ? 'text-[16px] sm:text-[18px]' : 'text-[16px]'}`}
         />
         {large && (
-          <button
-            type="submit"
-            className="btn h-12 flex-none cursor-pointer rounded-full bg-accent px-[22px] text-[16px] font-semibold text-on-accent sm:h-[52px] sm:px-[26px]"
-          >
+          <button type="submit" className="btn h-[52px] flex-none cursor-pointer rounded-full px-4 text-[16px] font-bold sm:px-6">
             Compare
           </button>
         )}

@@ -1,0 +1,402 @@
+/*
+ * Layouts too shaped for utilities: the phone page's hero, its swatches, and
+ * the home page's drops and plinths. Colours are tokens (globals.css) or the
+ * finish on `.finish` (FinishStyles in PhoneHero.tsx).
+ */
+
+/* Phone page hero. Phones: the room holds the name, options, price and drawing;
+   the button, verdict and swatches follow under it. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'options' 'answer' 'cta' 'good' 'finishes';
+}
+.hero-room {
+  position: relative;
+  grid-row: 1 / 4;
+  grid-column: 1;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(170deg, var(--wall-2), var(--wall) 62%);
+}
+.hero-scene {
+  position: absolute;
+  top: calc(80px + var(--rows) * 52px);
+  left: calc(100% - 178px);
+  width: 520px;
+}
+/* A slab is drawn small enough to read its number; a fold sits further out. */
+.hero-plain .hero-scene {
+  left: calc(100% - 162px);
+  width: 270px;
+}
+.hero-fold .hero-scene {
+  left: calc(100% - 142px);
+}
+.hero-title,
+.hero-options,
+.hero-answer,
+.hero-cta,
+.hero-good,
+.hero-finishes {
+  position: relative;
+}
+.hero-title {
+  grid-area: title;
+  padding: 22px 20px 0;
+}
+.hero-title h1 {
+  max-width: 300px;
+  font-size: 29px;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.hero-options {
+  grid-area: options;
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  gap: 4px;
+  margin: 14px 16px 0;
+  padding: 4px;
+  border-radius: 28px;
+  background: light-dark(rgb(255 255 255 / 60%), rgb(18 19 28 / 45%));
+}
+.hero-options a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+.hero-options a:hover {
+  background: var(--color-card);
+}
+.hero-options a[aria-current] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.hero-options .dot {
+  display: none;
+}
+/* One configuration is a fact, not a choice, so it doesn't fill the row. */
+.hero-options.single {
+  justify-self: start;
+}
+.hero-options.single a {
+  flex-direction: row;
+  padding: 0 18px;
+}
+.hero-options.single .dot {
+  display: inline;
+  white-space: pre;
+}
+.hero-answer {
+  grid-area: answer;
+  padding: 22px 0 22px 20px;
+}
+.hero-price {
+  margin: 4px 0 12px -2px;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.hero-price.long {
+  font-size: 40px;
+}
+@media (max-width: 380px) {
+  .hero-price,
+  .hero-price.long {
+    font-size: 38px;
+  }
+}
+.hero-warranty {
+  max-width: 210px;
+}
+@media (max-width: 380px) {
+  .hero-warranty {
+    max-width: 180px;
+  }
+}
+.hero-cta {
+  grid-area: cta;
+  margin-top: 12px;
+}
+.hero-cta a {
+  width: 100%;
+}
+.hero-good {
+  grid-area: good;
+  margin-top: 14px;
+}
+.hero-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hero-finishes {
+  grid-area: finishes;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.hero-finish-name {
+  flex: 1;
+  line-height: 1.25;
+}
+.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 44px;
+  cursor: pointer;
+}
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatch input + span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px light-dark(rgb(27 28 40 / 28%), rgb(255 255 255 / 40%));
+  /* The colour is the information, so it stays in forced-colours mode. */
+  forced-color-adjust: none;
+}
+.swatch input:checked + span {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.swatch input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .hero-verdict {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+  }
+  .hero .hero-scene {
+    left: calc(100% - 330px);
+    width: 520px;
+  }
+  .hero-answer {
+    padding-bottom: 32px;
+  }
+}
+
+/* From 960px the room fills the hero and everything stands inside it. */
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'title title' 'options .' 'answer .' 'cta .' 'good .';
+    align-content: start;
+    min-height: 744px;
+    padding: 48px;
+    overflow: hidden;
+    border-radius: 40px;
+  }
+  /* No grid area: an absolute child would be placed inside that area only. */
+  .hero-room {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
+    border-radius: 0;
+  }
+  .hero .hero-scene {
+    top: auto;
+    left: auto;
+    right: -90px;
+    bottom: 0;
+    width: 640px;
+  }
+  .hero-title {
+    padding: 0;
+  }
+  .hero-title h1 {
+    max-width: 420px;
+    font-size: 44px;
+    line-height: 1.05;
+  }
+  .hero-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    margin: 22px 0 0;
+  }
+  .hero-options a {
+    flex-direction: row;
+    padding: 0 16px;
+  }
+  .hero-options .dot {
+    display: inline;
+    white-space: pre;
+  }
+  .hero-answer {
+    margin-top: 44px;
+    padding: 0;
+  }
+  .hero-price,
+  .hero-price.long {
+    margin: 8px 0 18px -4px;
+    font-size: 76px;
+  }
+  .hero-price.long {
+    font-size: 66px;
+  }
+  .hero-warranty {
+    max-width: 400px;
+  }
+  .hero-cta {
+    margin-top: 30px;
+  }
+  .hero-cta a {
+    width: auto;
+  }
+  .hero-good {
+    max-width: 330px;
+    margin-top: 32px;
+  }
+  .hero-verdict {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .hero-finishes {
+    position: absolute;
+    grid-area: auto;
+    right: 140px;
+    bottom: 10px;
+    flex-direction: column;
+    gap: 0;
+    width: 340px;
+  }
+  .hero-finish-name {
+    text-align: center;
+  }
+  .swatch {
+    width: 44px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hero .hero-scene {
+    right: 0;
+  }
+  .hero-finishes {
+    right: 230px;
+  }
+  .hero-title h1 {
+    max-width: 560px;
+    font-size: 48px;
+  }
+  .hero-price {
+    font-size: 104px;
+    margin-left: -5px;
+  }
+  .hero-price.long {
+    font-size: 86px;
+  }
+  .hero-good {
+    max-width: 520px;
+  }
+  .hero-verdict {
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+  }
+}
+
+/* Home: four price drops in one block, the biggest saving tallest. */
+.drops-four {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .drops-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 900px) {
+  .drops-four {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    grid-template-rows: 332px 332px;
+  }
+  .drops-four > :nth-child(1) {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+  .drops-four > :nth-child(2) {
+    grid-column: span 8;
+  }
+  .drops-four > :nth-child(n + 3) {
+    grid-column: span 4;
+  }
+}
+
+/* Home: phones on plinths. `--plinth` is the height in px at full size. */
+.plinths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 14px;
+  align-items: end;
+}
+.plinth-phone {
+  width: calc(var(--phone) * 0.94px);
+  max-width: 100%;
+}
+.plinth-top {
+  position: relative;
+  height: 14px;
+  margin-top: -5px;
+  background: light-dark(#f2f3f6, #4a4a68);
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+}
+.plinth-top::after {
+  content: '';
+  position: absolute;
+  inset: 3px 8% 3px 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 21 40 / 55%), transparent);
+}
+.plinth {
+  height: calc(var(--plinth) * 0.6px);
+  min-height: 62px;
+  background: linear-gradient(100deg, light-dark(#dfe1e8, #3b3b55), light-dark(#c9ccd6, #2c2c42));
+}
+@media (min-width: 700px) {
+  .plinths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 10px;
+  }
+  .plinth-phone {
+    width: calc(var(--phone) * 1.32px);
+  }
+  .plinth {
+    height: calc(var(--plinth) * 1px);
+  }
+}
+@media (min-width: 1140px) {
+  .plinths {
+    grid-template-columns: var(--columns);
+  }
+}

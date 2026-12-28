@@ -349,3 +349,29 @@ daily history is filled in between crawls, or a shop that is always cheaper
 would show as a price drop on `/deals` (`src/lib/weekly.ts`).
 
 **Cost.** A price at these two shops can be up to 10 days old.
+
+## 2026-12-28 — Showroom redesign, with drawn phones
+
+Picked by Shehan from four directions on the
+[design canvas](https://claude.ai/artifact/Pyc1N77iy26hjUcAZjqk5c). Replaces
+the look of "Liquid Glass" and the "No phone images or drawings" rule of
+2026-10-23. Data, URLs, metadata and JSON-LD are unchanged.
+
+- **Phones are our own drawings,** never product photos, never with a logo.
+  `src/lib/phone-art.ts` says which back a model gets. Only models it names get
+  a camera layout (recent iPhones, Galaxy S, A and Fold, Pixel 9 Pro and 10);
+  the rest are a plain slab with the model number, because a wrong camera would
+  show a different phone.
+- **Colours come from GSMArena's colour list.** Names are matched to our own
+  swatches; a name we can't place is left out of the swatches but stays in the
+  written list. Without a list the phone takes one fixed colour and no swatches.
+- **Phone page leads with the answer:** the cheapest price in stock, its shop
+  and warranty, and whether it is high or low against up to 90 days
+  (`src/lib/verdict.ts`). It says nothing with under 14 days on record, nothing
+  in stock, or a day over 30% from the median (likely a matching error, as in
+  price drops), and names the days it really has ("66-day low").
+- **Header:** Brands, Price drops and search at the top at every width. The
+  mobile tab bar and back link are gone; a breadcrumb leads back to the brand.
+- **Shop profiles are a table,** not a sideways row.
+- **Type:** Red Hat Display everywhere. **Dark mode** still follows the device.
+- **Share images** keep their layout and Inter, in the new colours.
