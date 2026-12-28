@@ -99,10 +99,20 @@ export const MAX_INPUT_CHARS = 1000
 /**
  * The decision key for a text: the first 1,000 characters, counted in code
  * points so a character is never split. Used for both lookup and insert.
+ * NUL characters are removed: Postgres text columns cannot hold them, and one
+ * in model_decisions.input fails the whole normalize run.
  */
 export function capInput(input: string): string {
-  const chars = [...input]
-  return chars.length > MAX_INPUT_CHARS ? chars.slice(0, MAX_INPUT_CHARS).join('') : input
+  const chars = [...input.replaceAll('\u0000', '')]
+  return chars.length > MAX_INPUT_CHARS ? chars.slice(0, MAX_INPUT_CHARS).join('') : chars.join('')
+}
+
+/**
+ * The stored input for a title decision: the shop and the title, joined by a
+ * unit separator (U+001F), which Postgres can store, unlike NUL.
+ */
+export function titleDecisionInput(shop: string, rawTitle: string): string {
+  return `${shop}\u001f${rawTitle}`
 }
 
 /** Claude Haiku 5.5: $0.10 per 1M input tokens, $0.50 per 1M output tokens. */
