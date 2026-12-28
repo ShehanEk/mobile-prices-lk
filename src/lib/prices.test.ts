@@ -24,11 +24,11 @@ const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86_400_000)
 const offer = (over: Partial<ListingRow> = {}) =>
   toOffer(
     {
-      shop: 'lifemobile.lk',
+      shop: 'geniusmobile.lk',
       warranty: 'shop',
       warrantyText: null,
       priceLkr: '100000.00',
-      url: 'https://lifemobile.lk/p/1',
+      url: 'https://geniusmobile.lk/p/1',
       inStock: true,
       scrapedAt: daysAgo(0.5),
       ...over,

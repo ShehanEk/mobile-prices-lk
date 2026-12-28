@@ -30,7 +30,7 @@ export type BrandRow = {
     warranty: Warranty
     priceLkr: number
     inStock: boolean
-    /** Not seen for over a week: shown as last seen, never as a current price. */
+    /** Not seen for over a week (10 days at weekly shops): shown as last seen, never as a current price. */
     stale: boolean
     seenAt: string
   }[]

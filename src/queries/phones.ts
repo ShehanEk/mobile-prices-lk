@@ -1,10 +1,11 @@
 import { unstable_cache } from 'next/cache'
-import { and, asc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, notInArray, sql, type SQL } from 'drizzle-orm'
 
 import { getDb } from '@/db'
 import { listings, phoneReviews, phoneSpecs, phones, priceHistory } from '@/db/schema'
 import { findDeals, type Deal } from '@/lib/deals'
-import { summarisePhone, toOffer, type HistoryPoint, type Offer, type PhoneSummary, type PricePoint } from '@/lib/prices'
+import { isCompany, sriLankaDate, summarisePhone, toOffer, type HistoryPoint, type Offer, type PhoneSummary, type PricePoint } from '@/lib/prices'
+import { WEEKLY_SHOPS, WEEKLY_STALE_AFTER_DAYS, fillWeekly, mergeLows, type WeeklyRow } from '@/lib/weekly'
 import { BRAND_SLUGS, brandFromSlug } from '@/lib/site'
 
 /**
@@ -67,6 +68,39 @@ export async function findPhone(brandSlug: string, phoneId: string): Promise<Pho
 }
 
 /**
+ * The weekly shops' history from `days` ago, each price filled in for the days
+ * until the next crawl. Read from further back, so a price already standing at
+ * the start of the window counts. Out-of-stock rows are read too: they end the
+ * price before them.
+ */
+async function readWeekly(where: SQL | undefined, days: number): Promise<WeeklyRow[]> {
+  const rows = await getDb()
+    .select({
+      phoneId: priceHistory.phoneId,
+      shop: priceHistory.shop,
+      warranty: priceHistory.warranty,
+      day: priceHistory.recordedOn,
+      priceLkr: priceHistory.priceLkr,
+      inStock: priceHistory.inStock,
+    })
+    .from(priceHistory)
+    .innerJoin(phones, eq(phones.phoneId, priceHistory.phoneId))
+    .where(
+      and(
+        where,
+        inArray(priceHistory.shop, [...WEEKLY_SHOPS]),
+        sql`${priceHistory.recordedOn} >= current_date - ${days + WEEKLY_STALE_AFTER_DAYS}::int`,
+      ),
+    )
+  const now = new Date()
+  const from = sriLankaDate(new Date(now.getTime() - days * 86_400_000))
+  return fillWeekly(
+    rows.map((r) => ({ ...r, day: String(r.day), priceLkr: Number(r.priceLkr) })),
+    sriLankaDate(now),
+  ).filter((r) => r.day >= from)
+}
+
+/**
  * 90 days of daily lows for one phone: any warranty, and company warranty
  * (company or Apple). In-stock prices only, so the chart agrees with the
  * headline prices above it.
@@ -75,7 +109,7 @@ export async function findPhone(brandSlug: string, phoneId: string): Promise<Pho
  * would approach the 2 MB entry limit, and each page needs only its own.
  */
 export async function readPhoneHistory(phoneId: string): Promise<HistoryPoint[]> {
-  const rows = await getDb()
+  const read = getDb()
     .select({
       day: priceHistory.recordedOn,
       any: sql<string>`min(${priceHistory.priceLkr})`,
@@ -86,17 +120,22 @@ export async function readPhoneHistory(phoneId: string): Promise<HistoryPoint[]>
       and(
         eq(priceHistory.phoneId, phoneId),
         eq(priceHistory.inStock, true),
+        notInArray(priceHistory.shop, [...WEEKLY_SHOPS]),
         sql`${priceHistory.recordedOn} >= current_date - 90`,
       ),
     )
     .groupBy(priceHistory.recordedOn)
     .orderBy(asc(priceHistory.recordedOn))
 
-  return rows.map((r) => ({
-    day: String(r.day),
-    anyLkr: Number(r.any),
-    companyLkr: r.company === null ? null : Number(r.company),
-  }))
+  const [rows, weekly] = await Promise.all([read, readWeekly(eq(priceHistory.phoneId, phoneId), 90)])
+  const any = mergeLows(rows.map((r) => ({ day: String(r.day), lowestLkr: Number(r.any) })), weekly)
+  const company = new Map(
+    mergeLows(
+      rows.flatMap((r) => (r.company === null ? [] : [{ day: String(r.day), lowestLkr: Number(r.company) }])),
+      weekly.filter((r) => isCompany(r.warranty)),
+    ).map((p) => [p.day, p.lowestLkr]),
+  )
+  return any.map((p) => ({ day: p.day, anyLkr: p.lowestLkr, companyLkr: company.get(p.day) ?? null }))
 }
 
 export const loadPhoneHistory = unstable_cache(readPhoneHistory, ['phone-history'], CACHE)
@@ -110,7 +149,7 @@ export async function readLows(brandSlug: string): Promise<Record<string, PriceP
   const brand = brandFromSlug(brandSlug)
   if (!brand) return {}
 
-  const rows = await getDb()
+  const read = getDb()
     .select({
       phoneId: priceHistory.phoneId,
       day: priceHistory.recordedOn,
@@ -118,12 +157,16 @@ export async function readLows(brandSlug: string): Promise<Record<string, PriceP
     })
     .from(priceHistory)
     .innerJoin(phones, eq(phones.phoneId, priceHistory.phoneId))
-    .where(and(eq(phones.brand, brand), eq(priceHistory.inStock, true), sql`${priceHistory.recordedOn} >= current_date - 31`))
+    .where(and(eq(phones.brand, brand), eq(priceHistory.inStock, true), notInArray(priceHistory.shop, [...WEEKLY_SHOPS]), sql`${priceHistory.recordedOn} >= current_date - 31`))
     .groupBy(priceHistory.phoneId, priceHistory.recordedOn)
     .orderBy(asc(priceHistory.phoneId), asc(priceHistory.recordedOn))
 
+  const [rows, weekly] = await Promise.all([read, readWeekly(eq(phones.brand, brand), 31)])
   const out: Record<string, PricePoint[]> = {}
   for (const r of rows) (out[r.phoneId] ??= []).push({ day: String(r.day), lowestLkr: Number(r.lowest) })
+  const byPhone: Record<string, WeeklyRow[]> = {}
+  for (const r of weekly) (byPhone[r.phoneId] ??= []).push(r)
+  for (const [id, filled] of Object.entries(byPhone)) out[id] = mergeLows(out[id] ?? [], filled)
   return out
 }
 

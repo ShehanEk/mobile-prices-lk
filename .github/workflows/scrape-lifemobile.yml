@@ -1,11 +1,12 @@
 name: scrape lifemobile.lk
 
-# 0 19 * * * UTC = 00:30 Sri Lanka time. Answers GitHub's runners with 403, and
+# 0 17 * * 0 UTC = Sunday 22:30 Sri Lanka time, before that night's normalize.
+# Weekly to save Firecrawl credits (src/lib/weekly.ts). Answers GitHub's runners with 403, and
 # since December the home PC too, so it is read through Firecrawl
 # (FIRECRAWL_API_KEY).
 on:
   schedule:
-    - cron: '0 19 * * *'
+    - cron: '0 17 * * 0'
   workflow_dispatch:
 
 jobs:

@@ -1,5 +1,7 @@
 import type { Warranty } from '@/db/schema'
 
+import { WEEKLY_SHOPS, WEEKLY_STALE_AFTER_DAYS } from './weekly'
+
 /**
  * The price rules, in one pure module the pages, the share images and the
  * tests all read.
@@ -7,7 +9,8 @@ import type { Warranty } from '@/db/schema'
  * - Cheapest overall: any warranty class, `unstated` included.
  * - With company warranty: `company` or `apple` (Apple's own counts).
  * - A listing not seen for more than STALE_AFTER_DAYS is shown "last seen" and
- *   never holds a headline, as on PCPrice.lk.
+ *   never holds a headline, as on PCPrice.lk. Shops crawled weekly get
+ *   WEEKLY_STALE_AFTER_DAYS (src/lib/weekly.ts).
  * - In stock beats out of stock for a headline; out of stock holds one only
  *   when nothing current is in stock.
  */
@@ -103,6 +106,7 @@ export const checkedLabel = (iso: string) => `${dayLabel(iso)} at ${colomboTime.
 
 export function toOffer(row: ListingRow, now: Date): Offer {
   const seen = row.scrapedAt instanceof Date ? row.scrapedAt : new Date(row.scrapedAt)
+  const staleAfterDays = WEEKLY_SHOPS.includes(row.shop) ? WEEKLY_STALE_AFTER_DAYS : STALE_AFTER_DAYS
   return {
     shop: row.shop,
     warranty: row.warranty,
@@ -112,7 +116,7 @@ export function toOffer(row: ListingRow, now: Date): Offer {
     inStock: row.inStock,
     seenAt: seen.toISOString(),
     seenOn: sriLankaDate(seen),
-    stale: seen.getTime() < now.getTime() - STALE_AFTER_DAYS * 86_400_000,
+    stale: seen.getTime() < now.getTime() - staleAfterDays * 86_400_000,
   }
 }
 

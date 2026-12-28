@@ -141,7 +141,7 @@ export function SiteFooter() {
         <span className="font-display text-[17px] font-bold tracking-[-0.03em] text-ink">
           mobileprices<span className="text-accent">.lk</span>
         </span>
-        <span>Prices are each shop’s own, checked nightly. Confirm with the shop before you buy.</span>
+        <span>Prices are each shop’s own, checked nightly (a few shops weekly). Confirm with the shop before you buy.</span>
         <span className="flex gap-6 sm:ml-auto">
           <Link href="/privacy" className="text-ink-3">
             Privacy
